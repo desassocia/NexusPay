@@ -1,0 +1,6 @@
+{
+  "appId": "com.desassocia.nexuspay",
+  "appName": "Nexus Pay",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
