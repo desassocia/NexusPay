@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 
 const initialTransactions = [
-  { id: "NX-8F2A91", title: "Saldo de demonstração", detail: "Ajuste inicial", amount: 2450, date: new Date().toISOString(), type: "in", status: "Concluída" },
+  { id: "NX-8F2A91", title: "Crédito inicial", detail: "Ajuste fictício", amount: 2450, date: new Date().toISOString(), type: "in", status: "Concluída" },
   { id: "NX-7C1D40", title: "Transferência teste", detail: "Para Marina • ambiente local", amount: -85.5, date: new Date(Date.now() - 86400000).toISOString(), type: "out", status: "Concluída" },
   { id: "NX-5B9E12", title: "Crédito de teste", detail: "Simulação", amount: 120, date: new Date(Date.now() - 172800000).toISOString(), type: "in", status: "Concluída" }
 ];
@@ -50,7 +50,7 @@ export default function App() {
     const value = Number(amount.replace(",", "."));
     if (!Number.isFinite(value) || value <= 0 || value > 1000000) return showNotice("Digite um valor válido.");
     const delta = direction === "in" ? value : -value;
-    if (balance + delta < 0) return showNotice("Saldo de demonstração insuficiente.");
+    if (balance + delta < 0) return showNotice("Saldo disponível insuficiente.");
     setBalance((old) => old + delta);
     addTransaction(direction === "in" ? "Adição de saldo teste" : "Retirada de saldo teste", "Movimentação fictícia", delta, direction);
     setAmount("");
@@ -62,7 +62,7 @@ export default function App() {
     const value = Number(amount.replace(",", "."));
     if (!recipient.trim()) return showNotice("Informe o usuário de teste.");
     if (!Number.isFinite(value) || value <= 0) return showNotice("Digite um valor válido.");
-    if (value > balance) return showNotice("Saldo de demonstração insuficiente.");
+    if (value > balance) return showNotice("Saldo disponível insuficiente.");
     setBalance((old) => old - value);
     addTransaction("Transferência de teste", "Para " + recipient.trim(), -value, "out");
     setAmount(""); setRecipient(""); setModal("");
@@ -180,7 +180,7 @@ export default function App() {
             <div className="card-glow" />
             <div className="balance-top"><span><Wallet size={16}/> SALDO DISPONÍVEL</span><button onClick={() => setVisible(!visible)} aria-label="Mostrar ou ocultar saldo">{visible ? <Eye size={18}/> : <EyeOff size={18}/>}</button></div>
             <div className="balance-value">{visible ? money(balance) : "••••••"}</div>
-            <div className="balance-bottom"><span><span className="live-dot"/> Conta de demonstração</span><span className="account-tag">Nº 0084 • 0291</span></div>
+            <div className="balance-bottom"><span><span className="live-dot"/> Conta digital • modo teste</span><span className="account-tag">Nº 0084 • 0291</span></div>
           </section>
 
           <section className="quick-actions">
