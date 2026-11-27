@@ -31,6 +31,9 @@ export default function App() {
   const [adminAmount, setAdminAmount] = useState("");
   const [editingName, setEditingName] = useState(profile.name);
   const [editingUser, setEditingUser] = useState(profile.username);
+  const [inlineEditing, setInlineEditing] = useState("");
+  const [inlineValue, setInlineValue] = useState("");
+  const inlineInputRef = useRef(null);
   const fileRef = useRef(null);
 
   useEffect(() => { try { localStorage.setItem("nexuspay-demo", JSON.stringify({ balance, transactions, profile })); } catch { showNotice("Armazenamento cheio. Tente remover a foto do perfil."); } }, [balance, transactions, profile]);
@@ -64,6 +67,31 @@ export default function App() {
     addTransaction("Transferência de teste", "Para " + recipient.trim(), -value, "out");
     setAmount(""); setRecipient(""); setModal("");
     showNotice("Transferência simulada concluída.");
+  }
+
+  function startInlineEdit(field) {
+    setInlineValue(profile[field] || "");
+    setInlineEditing(field);
+    requestAnimationFrame(() => inlineInputRef.current?.focus());
+  }
+
+  function saveInlineEdit() {
+    if (!inlineEditing) return;
+    const field = inlineEditing;
+    const value = inlineValue.trim();
+    if (value) {
+      setProfile((p) => ({
+        ...p,
+        [field]: field === "username" ? (value.startsWith("@") ? value : "@" + value) : value
+      }));
+      showNotice("Perfil atualizado.");
+    }
+    setInlineEditing("");
+  }
+
+  function cancelInlineEdit() {
+    setInlineEditing("");
+    setInlineValue("");
   }
 
   function saveProfile() {
@@ -143,7 +171,7 @@ export default function App() {
 
       <main className="main-content">
         <div className="welcome-row">
-          <div><p className="eyebrow">SUA CARTEIRA DIGITAL</p><h1>Olá, {profile.username.startsWith("@") ? profile.username : "@" + profile.username} <span className="wave">✦</span></h1><p className="muted">Tudo certo por aqui.</p></div>
+          <div><p className="eyebrow">SUA CARTEIRA DIGITAL</p><h1>Olá, {inlineEditing === "username" ? <input ref={inlineInputRef} className="inline-name-input greeting-input" value={inlineValue} onChange={(e) => setInlineValue(e.target.value)} onBlur={saveInlineEdit} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") cancelInlineEdit(); }} aria-label="Editar usuário"/> : <button className="inline-name-button" onClick={() => startInlineEdit("username")} title="Toque para editar usuário">{profile.username.startsWith("@") ? profile.username : "@" + profile.username}</button>} <span className="wave">✦</span></h1><p className="muted">Tudo certo por aqui.</p></div>
           <button className="round-button" onClick={openAdmin} aria-label="Painel administrativo"><Settings size={19}/></button>
         </div>
 
@@ -173,7 +201,7 @@ export default function App() {
 
         {tab === "activity" && <section className="section-block page-section"><p className="eyebrow">EXTRATO</p><h2>Seu histórico</h2><p className="muted page-subtitle">Todas as movimentações desta demonstração.</p><div className="transaction-list">{sorted.map((item) => <Transaction key={item.id} item={item} onReceipt={exportReceipt}/>)}</div></section>}
 
-        {tab === "profile" && <section className="section-block page-section"><p className="eyebrow">CONTA</p><h2>Seu perfil</h2><div className="profile-card"><button className="profile-photo" onClick={() => fileRef.current?.click()}>{profile.photo ? <img src={profile.photo} alt="Foto do perfil"/> : profile.name.slice(0,1).toUpperCase()}<span><Camera size={15}/></span></button><h3>{profile.name}</h3><p className="muted">{profile.username}</p><span className="demo-pill profile-demo"><i/> CONTA DE TESTE</span><button className="secondary-button full" onClick={() => {setEditingName(profile.name);setEditingUser(profile.username);setModal("edit-profile");}}>Editar perfil <ChevronRight size={16}/></button><input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => uploadPhoto(e.target.files?.[0])}/></div><button className="settings-row" onClick={openAdmin}><span><ShieldCheck/> Painel administrativo</span><ChevronRight/></button><button className="settings-row" onClick={() => showNotice("Nexus Pay é um simulador, não uma instituição financeira.")}><span><CircleHelp/> Sobre o Nexus Pay</span><ChevronRight/></button></section>}
+        {tab === "profile" && <section className="section-block page-section"><p className="eyebrow">CONTA</p><h2>Seu perfil</h2><div className="profile-card"><button className="profile-photo" onClick={() => fileRef.current?.click()}>{profile.photo ? <img src={profile.photo} alt="Foto do perfil"/> : profile.name.slice(0,1).toUpperCase()}<span><Camera size={15}/></span></button>{inlineEditing === "name" ? <input ref={inlineInputRef} className="inline-name-input profile-name-input" value={inlineValue} onChange={(e) => setInlineValue(e.target.value)} onBlur={saveInlineEdit} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") cancelInlineEdit(); }} aria-label="Editar nome"/> : <button className="inline-name-button profile-name-button" onClick={() => startInlineEdit("name")} title="Toque para editar nome">{profile.name}</button>}{inlineEditing === "username" ? <input ref={inlineInputRef} className="inline-name-input profile-user-input" value={inlineValue} onChange={(e) => setInlineValue(e.target.value)} onBlur={saveInlineEdit} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") cancelInlineEdit(); }} aria-label="Editar usuário"/> : <button className="muted inline-name-button profile-user-button" onClick={() => startInlineEdit("username")} title="Toque para editar usuário">{profile.username}</button>}<span className="demo-pill profile-demo"><i/> CONTA DE TESTE</span><p className="inline-edit-hint">Toque no nome ou usuário para editar.</p><input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => uploadPhoto(e.target.files?.[0])}/></div><button className="settings-row" onClick={openAdmin}><span><ShieldCheck/> Painel administrativo</span><ChevronRight/></button><button className="settings-row" onClick={() => showNotice("Nexus Pay é um simulador, não uma instituição financeira.")}><span><CircleHelp/> Sobre o Nexus Pay</span><ChevronRight/></button></section>}
       </main>
 
       <nav className="bottom-nav">{nav.map(({id,label,icon:Icon}) => <button key={id} className={tab===id?"active":""} onClick={() => setTab(id)}><Icon size={20}/><span>{label}</span></button>)}</nav>
@@ -184,7 +212,7 @@ export default function App() {
         <div className="modal-head"><div><p className="eyebrow">NEXUS PAY • DEMO</p><h2>{modal==="add"?"Adicionar saldo":modal==="withdraw"?"Retirar saldo":modal==="transfer"?"Nova transferência":modal==="edit-profile"?"Editar perfil":modal==="admin-login"?"Acesso administrativo":"Painel administrativo"}</h2></div><button className="icon-button" onClick={() => setModal("")}><X/></button></div>
         {(modal==="add" || modal==="withdraw") && <><label>Valor da simulação</label><div className="amount-input"><span>R$</span><input autoFocus inputMode="decimal" placeholder="0,00" value={amount} onChange={(e)=>setAmount(e.target.value)}/></div><p className="helper">Este valor não representa dinheiro real.</p><button className="primary-button" onClick={()=>adjustBalance(modal==="add"?"in":"out")}>Confirmar simulação</button></>}
         {modal==="transfer" && <><label>Usuário de destino</label><input className="field" placeholder="@usuario_teste" value={recipient} onChange={(e)=>setRecipient(e.target.value)}/><label>Valor da simulação</label><div className="amount-input"><span>R$</span><input inputMode="decimal" placeholder="0,00" value={amount} onChange={(e)=>setAmount(e.target.value)}/></div><p className="helper">A transferência é registrada somente neste dispositivo.</p><button className="primary-button" onClick={transfer}>Transferir no modo teste</button></>}
-        {modal==="edit-profile" && <><label>Nome</label><input className="field" value={editingName} onChange={(e)=>setEditingName(e.target.value)}/><label>Usuário</label><input className="field" value={editingUser} onChange={(e)=>setEditingUser(e.target.value)}/><button className="primary-button" onClick={saveProfile}>Salvar alterações</button></>}
+        
         {modal==="admin-login" && <><p className="helper">Acesso de demonstração. PIN inicial: <b>1234</b>. Não use este acesso em produção.</p><label>PIN de teste</label><input className="field" type="password" inputMode="numeric" value={adminPin} onChange={(e)=>setAdminPin(e.target.value)} placeholder="Digite 1234"/><button className="primary-button" onClick={loginAdmin}>Entrar no painel</button></>}
         {modal==="admin" && <><div className="admin-warning"><ShieldCheck size={18}/> Painel local de demonstração. Não há autenticação segura nem servidor.</div><div className="admin-balance"><span>Saldo atual</span><b>{money(balance)}</b></div><label>Ajuste de saldo (use - para retirar)</label><div className="amount-input"><span>R$</span><input inputMode="decimal" placeholder="0,00 ou -0,00" value={adminAmount} onChange={(e)=>setAdminAmount(e.target.value)}/></div><button className="primary-button" onClick={adminAdjust}>Aplicar ajuste fictício</button><button className="secondary-button full" onClick={()=>{setAdmin(false);setModal("");showNotice("Sessão administrativa encerrada.");}}><LogOut size={16}/> Sair do painel</button></>}
         <div className="simulation-stamp">SIMULAÇÃO • SEM VALOR FINANCEIRO</div>
