@@ -67,7 +67,7 @@ export default function App() {
   }
 
   function saveProfile() {
-    setProfile((p) => ({ ...p, name: editingName.trim() || p.name, username: editingUser.trim() || p.username }));
+    setProfile((p) => ({ ...p, name: editingName.trim() || p.name, username: (editingUser.trim().startsWith("@") ? editingUser.trim() : "@" + editingUser.trim()) || p.username }));
     setModal(""); showNotice("Perfil atualizado.");
   }
 
