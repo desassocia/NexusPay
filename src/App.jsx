@@ -74,7 +74,7 @@ export default function App() {
   function uploadPhoto(file) {
     if (!file) return;
     if (!file.type.startsWith("image/")) return showNotice("Escolha uma imagem.");
-    if (file.size > 1500 * 1024) return showNotice("A imagem deve ter até 3 MB.");
+    if (file.size > 3 * 1024 * 1024) return showNotice("A imagem deve ter até 3 MB.");
     const reader = new FileReader();
     reader.onload = () => setProfile((p) => ({ ...p, photo: String(reader.result) }));
     reader.readAsDataURL(file);
@@ -143,7 +143,7 @@ export default function App() {
 
       <main className="main-content">
         <div className="welcome-row">
-          <div><p className="eyebrow">SUA CARTEIRA DIGITAL</p><h1>Olá, {profile.name.split(" ")[0]} <span className="wave">✦</span></h1><p className="muted">Tudo certo por aqui.</p></div>
+          <div><p className="eyebrow">SUA CARTEIRA DIGITAL</p><h1>Olá, {profile.username.startsWith("@") ? profile.username : "@" + profile.username} <span className="wave">✦</span></h1><p className="muted">Tudo certo por aqui.</p></div>
           <button className="round-button" onClick={openAdmin} aria-label="Painel administrativo"><Settings size={19}/></button>
         </div>
 
