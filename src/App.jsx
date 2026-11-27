@@ -180,7 +180,7 @@ export default function App() {
             <div className="card-glow" />
             <div className="balance-top"><span><Wallet size={16}/> SALDO DISPONÍVEL</span><button onClick={() => setVisible(!visible)} aria-label="Mostrar ou ocultar saldo">{visible ? <Eye size={18}/> : <EyeOff size={18}/>}</button></div>
             <div className="balance-value">{visible ? money(balance) : "••••••"}</div>
-            <div className="balance-bottom"><span><span className="live-dot"/> Conta digital • modo teste</span><span className="account-tag">Nº 0084 • 0291</span></div>
+            <div className="balance-bottom"><span className="account-tag">Nº 0084 • 0291</span></div>
           </section>
 
           <section className="quick-actions">
