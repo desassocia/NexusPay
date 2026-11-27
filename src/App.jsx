@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, Camera,
   Check, ChevronRight, CircleHelp, Copy, CreditCard, Eye, EyeOff,
@@ -16,11 +16,12 @@ const money = (value) => new Intl.NumberFormat("pt-BR", { style: "currency", cur
 const makeId = () => "NX-" + Math.random().toString(36).slice(2, 8).toUpperCase();
 
 export default function App() {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem("nexuspay-demo") || "{}"); } catch { return {}; } })();
   const [tab, setTab] = useState("home");
-  const [balance, setBalance] = useState(2450);
+  const [balance, setBalance] = useState(saved.balance ?? 2450);
   const [visible, setVisible] = useState(true);
-  const [transactions, setTransactions] = useState(initialTransactions);
-  const [profile, setProfile] = useState({ name: "Davi", username: "@desassocia", photo: "" });
+  const [transactions, setTransactions] = useState(saved.transactions ?? initialTransactions);
+  const [profile, setProfile] = useState(saved.profile ?? { name: "Davi", username: "@desassocia", photo: "" });
   const [modal, setModal] = useState("");
   const [amount, setAmount] = useState("");
   const [recipient, setRecipient] = useState("");
@@ -31,6 +32,8 @@ export default function App() {
   const [editingName, setEditingName] = useState(profile.name);
   const [editingUser, setEditingUser] = useState(profile.username);
   const fileRef = useRef(null);
+
+  useEffect(() => { try { localStorage.setItem("nexuspay-demo", JSON.stringify({ balance, transactions, profile })); } catch { showNotice("Armazenamento cheio. Tente remover a foto do perfil."); } }, [balance, transactions, profile]);
 
   const sorted = useMemo(() => [...transactions].sort((a,b) => new Date(b.date)-new Date(a.date)), [transactions]);
   const showNotice = (message) => { setNotice(message); window.setTimeout(() => setNotice(""), 2600); };
@@ -71,7 +74,7 @@ export default function App() {
   function uploadPhoto(file) {
     if (!file) return;
     if (!file.type.startsWith("image/")) return showNotice("Escolha uma imagem.");
-    if (file.size > 3 * 1024 * 1024) return showNotice("A imagem deve ter até 3 MB.");
+    if (file.size > 1500 * 1024) return showNotice("A imagem deve ter até 3 MB.");
     const reader = new FileReader();
     reader.onload = () => setProfile((p) => ({ ...p, photo: String(reader.result) }));
     reader.readAsDataURL(file);
