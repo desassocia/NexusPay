@@ -218,7 +218,7 @@ export default function App() {
 }
 
 function NexusMark({ className = "" }) {
-  return <span className={`brand-icon ${className}`} aria-hidden="true"><img className="nexus-mark-image" src="/nexus-character.webp" alt=""/></span>;
+  return <span className={`brand-icon ${className}`} aria-hidden="true"><img className="nexus-mark-image" src="/nexus-logo.svg" alt=""/></span>;
 }
 function AnimatedText({ text, className = "" }) {
   return <span className={`splash-animated-text ${className}`} aria-label={text}>{Array.from(text).map((character, index) => <span aria-hidden="true" className={`splash-letter ${character === " " ? "is-space" : ""}`} key={`${index}-${character}`} style={{ animationDelay: `${index * 30}ms` }}>{character === " " ? "\u00a0" : character}</span>)}</span>;
@@ -227,7 +227,7 @@ function SplashScreen() {
   return <main className="splash-screen" role="status" aria-label="Carregando Nexus Pay" aria-live="polite">
     <div className="splash-glow splash-glow-left"/><div className="splash-glow splash-glow-right"/>
     <div className="splash-content">
-      <div className="splash-mascot-wrap" aria-hidden="true"><div className="splash-mascot-halo"/><img className="splash-mascot" src="/nexus-character.webp" alt="" fetchPriority="high"/></div>
+      <div className="splash-mascot-wrap" aria-hidden="true"><div className="splash-mascot-halo"/><img className="splash-mascot" src="/nexus-mascot.webp" alt="" fetchPriority="high"/></div>
       <section className="splash-copy-column">
         <div className="splash-brand-row"><NexusMark className="splash-mark"/><div><span className="splash-wordmark"><AnimatedText text="Nexus Pay" className="splash-name-letters"/></span></div></div>
         <div className="splash-speech"><p className="splash-slogan"><AnimatedText text="Sua ação, do seu jeito" className="splash-slogan-letters"/></p></div>

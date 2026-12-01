@@ -65,7 +65,7 @@ jobs:
           make_latest: false
           body: |
             Painel mobile-first com saldos fictícios, compras inventadas, planos, conexões visuais, lembretes configuráveis e reservas locais.
-            Marca Nexus Pay atualizada com personagem adulto, wordmark limpo, favicon e ícone Android nativo; splash mais leve com animações suaves.
+            Marca preta Nexus Pay com símbolo NX e maquininha; splash original restaurada e animações mais suaves. Favicon e ícone Android atualizados.
 
             Esta versão é exclusivamente fictícia. Não movimenta dinheiro, não processa Pix e não acessa bancos ou APIs financeiras.
 
