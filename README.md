@@ -1,21 +1,21 @@
-# Nexus Pay — Demo
+# Nexus Pay — simulador visual
 
-Uma demonstração visual mobile-first de um painel financeiro, inspirada em uma interface de fintech. Todas as operações são fictícias e os dados ficam somente no armazenamento local deste navegador.
+Interface financeira visual, mobile-first e exclusivamente fictícia. As operações alteram apenas os números salvos no armazenamento local deste navegador.
 
 ## O que dá para experimentar
 
-- Dashboard escuro com cartão claro de saldo, métricas, gráfico ilustrativo e indicadores de aprovação cenográficos.
-- Alterar o saldo fictício, registrar transferências de teste e criar compras inventadas.
-- Gerar um código de pagamento **falso** de “copia e cola” e simular sua saída do saldo local.
-- Criar planos de demonstração e alternar qual aparece como atual, sem cobrança.
-- Ativar conexões e cards de API apenas para visualizar estados de interface. Nenhuma API ou serviço externo é chamado.
-- Programar lembretes por intervalo. Lembretes e saques automáticos simulados só rodam enquanto a página está aberta; o navegador pode atrasar notificações em segundo plano ou quando fechado.
-- Organizar metas de reserva, aplicar uma regra local de reserva automática e configurar saques automáticos fictícios.
-- Pesquisar movimentações e exportar os dados demonstrativos como JSON.
+- Dashboard com métricas, gráfico ilustrativo e indicadores cenográficos.
+- Alterar o saldo fictício, o saldo bloqueado e a quantidade de vendas exibida.
+- Registrar transferências fictícias. Cada nova transferência substitui o único recibo local, que mostra remetente Nexus Pay, destinatário e valor, com aviso de que não tem validade financeira.
+- Criar compras inventadas e registrar saídas no saldo local.
+- Gerar um texto inválido para pagamentos via “copia e cola”; ele não é um código Pix e não deve ser usado em aplicativos bancários.
+- Alternar planos ilustrativos sem cobrança e alterar estados visuais de conexões, sem chamar APIs.
+- Programar lembretes e configurar reservas e saques automáticos fictícios. Esses recursos funcionam enquanto a página estiver aberta; o navegador pode atrasá-los em segundo plano ou quando fechado.
+- Pesquisar movimentações e exportar os dados locais como JSON.
 
 ## Aviso importante
 
-Este projeto **não é banco, instituição de pagamento nem gateway**. Não processa Pix, cartões, cobranças, saques ou dinheiro real; não se conecta a bancos e não envia notificações por servidor. O código de “copia e cola” é cenográfico e não deve ser usado em um aplicativo bancário. Estados, saldos e lembretes são apenas demonstrações locais e podem ser apagados pelo navegador.
+Este projeto **não é banco, instituição de pagamento nem gateway**. Não movimenta dinheiro real, não processa Pix, cartões, cobranças ou saques, não se conecta a bancos e não envia notificações por servidor. Transferências, recibos, compras, saldos, reservas, vendas e lembretes são dados fictícios salvos localmente e podem ser apagados pelo navegador. O recibo não comprova uma operação financeira.
 
 Não use este protótipo para armazenar credenciais, tokens, dados bancários ou informações pessoais reais. Não está pronto para produção financeira.
 
@@ -28,7 +28,7 @@ npm ci
 npm run dev
 ```
 
-Para criar os arquivos estáticos da demonstração:
+Para criar os arquivos estáticos da interface:
 
 ```bash
 npm run build
@@ -38,7 +38,7 @@ A pasta `dist/` pode ser servida como um site estático. Não existe backend nes
 
 ## Releases
 
-Ao enviar uma tag `v*`, o GitHub Actions cria uma pré-release de demonstração com o pacote web estático `NexusPay-Web-Demo.zip` e um APK Android de depuração. O APK é apenas para Android e testes; não é um aplicativo iOS nem uma versão de produção.
+Ao enviar uma tag `v*`, o GitHub Actions cria uma pré-release com o pacote web estático `NexusPay-Web.zip` e um APK Android de depuração. O APK é apenas para Android e testes; não é um aplicativo iOS nem uma versão de produção.
 
 ## Android
 

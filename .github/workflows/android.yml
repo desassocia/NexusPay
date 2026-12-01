@@ -33,8 +33,8 @@ jobs:
       - name: Build web app
         run: npm run build
 
-      - name: Package web demo
-        run: cd dist && zip -qr ../NexusPay-Web-Demo.zip .
+      - name: Package web app
+        run: cd dist && zip -qr ../NexusPay-Web.zip .
 
       - name: Create Android project
         run: npx cap add android
@@ -54,7 +54,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish demo release
+      - name: Publish preview release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'beta' }}
@@ -62,11 +62,13 @@ jobs:
           prerelease: true
           make_latest: false
           body: |
-            Painel mobile-first redesenhado, com saldo demonstrativo, compras inventadas, planos, conexões cenográficas, lembretes configuráveis e reservas locais.
+            Painel mobile-first com saldos fictícios, compras inventadas, planos, conexões visuais, lembretes configuráveis e reservas locais.
 
-            Esta versão é exclusivamente demonstrativa. Não movimenta dinheiro, não processa Pix e não acessa bancos ou APIs financeiras.
+            Esta versão é exclusivamente fictícia. Não movimenta dinheiro, não processa Pix e não acessa bancos ou APIs financeiras.
+
+            Inclui recibo local fictício de transferência, controle da quantidade de vendas e edição do saldo bloqueado. O recibo não tem validade financeira.
 
             Inclui o pacote web estático e um APK Android de depuração para testes.
           files: |
             android/app/build/outputs/apk/debug/app-debug.apk
-            NexusPay-Web-Demo.zip
+            NexusPay-Web.zip
