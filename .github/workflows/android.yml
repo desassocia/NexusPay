@@ -63,6 +63,7 @@ jobs:
           make_latest: false
           body: |
             Painel mobile-first com saldos fictícios, compras inventadas, planos, conexões visuais, lembretes configuráveis e reservas locais.
+            Abertura automática redesenhada com mascote original, logo preta e verde e slogan animado “Sua ação, do seu jeito”.
 
             Esta versão é exclusivamente fictícia. Não movimenta dinheiro, não processa Pix e não acessa bancos ou APIs financeiras.
 

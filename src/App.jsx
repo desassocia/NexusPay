@@ -108,7 +108,7 @@ export default function App() {
   const [period, setPeriod] = useState("30 dias");
   const [clock, setClock] = useState(Date.now());
 
-  useEffect(() => { const id = window.setTimeout(() => setShowSplash(false), 2300); return () => window.clearTimeout(id); }, []);
+  useEffect(() => { const id = window.setTimeout(() => setShowSplash(false), 3500); return () => window.clearTimeout(id); }, []);
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(data)); }, [data]);
   useEffect(() => { const id = setInterval(() => setClock(Date.now()), 15000); return () => clearInterval(id); }, []);
   useEffect(() => {
@@ -217,10 +217,26 @@ export default function App() {
 }
 
 function NexusMark({ className = "" }) {
-  return <span className={`brand-icon ${className}`} aria-hidden="true"><svg className="nexus-mark" viewBox="0 0 36 36" fill="none"><path d="M8 26V10l20 16V10" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="28" cy="9" r="2.5" fill="#78E6A8"/></svg></span>;
+  return <span className={`brand-icon ${className}`} aria-hidden="true"><svg className="nexus-mark" viewBox="0 0 36 36" fill="none"><path d="M18 4.2C9.7 4.2 5.7 10.2 5.7 18v9.3h24.6V18C30.3 10.2 26.3 4.2 18 4.2Z" fill="#0B1711" stroke="#D8F8E9" strokeWidth="2.2" strokeLinejoin="round"/><path d="M9.8 17.3c2-2.6 5.3-2.6 8.2 0 2.9-2.6 6.2-2.6 8.2 0v3.3c-2.2 1.5-4.9 1.5-8.2 0-3.3 1.5-6 1.5-8.2 0v-3.3Z" fill="#42D8AA"/><path d="M18 20.5v3.1m-4.2-1.2v3m8.4-3v3" stroke="#B7FFE9" strokeWidth="1.4" strokeLinecap="round"/></svg></span>;
+}
+function AnimatedText({ text, className = "" }) {
+  return <span className={`splash-animated-text ${className}`} aria-label={text}>{Array.from(text).map((character, index) => <span aria-hidden="true" className={`splash-letter ${character === " " ? "is-space" : ""}`} key={`${index}-${character}`} style={{ animationDelay: `${index * 30}ms` }}>{character === " " ? "\u00a0" : character}</span>)}</span>;
 }
 function SplashScreen() {
-  return <main className="splash-screen" role="status" aria-label="Carregando Nexus Pay" aria-live="polite"><div className="splash-glow splash-glow-left"/><div className="splash-glow splash-glow-right"/><div className="splash-content"><NexusMark className="splash-mark"/><p className="splash-eyebrow">NEXUS PAY <span>·</span> FINANCE STUDIO</p><h1>Bem-vindo(a) ao<br/><span>Nexus Pay</span></h1><p className="splash-copy">Seu espaço está sendo preparado</p><div className="splash-loader" aria-hidden="true"><span/></div><div className="splash-loading-label"><i/> Carregando seu painel<span className="splash-dots">...</span></div></div><div className="splash-footer">SUA EXPERIÊNCIA, NO SEU RITMO</div></main>;
+  return <main className="splash-screen" role="status" aria-label="Carregando Nexus Pay" aria-live="polite">
+    <div className="splash-glow splash-glow-left"/><div className="splash-glow splash-glow-right"/>
+    <div className="splash-content">
+      <div className="splash-mascot-wrap" aria-hidden="true"><div className="splash-mascot-halo"/><img className="splash-mascot" src="/nexus-mascot.webp" alt="" fetchPriority="high"/></div>
+      <section className="splash-copy-column">
+        <div className="splash-brand-row"><NexusMark className="splash-mark"/><div><span className="splash-wordmark"><AnimatedText text="Nexus Pay" className="splash-name-letters"/></span><span className="splash-eyebrow">FINANCE STUDIO</span></div></div>
+        <div className="splash-speech"><p className="splash-slogan"><AnimatedText text="Sua ação, do seu jeito" className="splash-slogan-letters"/></p></div>
+        <p className="splash-copy">Seu espaço está sendo preparado</p>
+        <div className="splash-loader" aria-hidden="true"><span/></div>
+        <div className="splash-loading-label"><i/> Carregando seu painel<span className="splash-dots">...</span></div>
+      </section>
+    </div>
+    <div className="splash-footer">SUA EXPERIÊNCIA, NO SEU RITMO</div>
+  </main>;
 }
 
 function pageDescription(id) {
