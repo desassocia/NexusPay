@@ -39,6 +39,8 @@ jobs:
       - name: Create Android project
         run: npx cap add android
 
+      - name: Generate Android launcher icon
+        run: npx @capacitor/assets generate --android --iconBackgroundColor "#07110c" --iconBackgroundColorDark "#07110c"
       - name: Sync Capacitor
         run: npx cap sync android
 
@@ -63,11 +65,11 @@ jobs:
           make_latest: false
           body: |
             Painel mobile-first com saldos fictícios, compras inventadas, planos, conexões visuais, lembretes configuráveis e reservas locais.
-            Abertura automática redesenhada com mascote original, logo preta e verde e slogan animado “Sua ação, do seu jeito”.
+            Marca Nexus Pay atualizada com personagem adulto, wordmark limpo, favicon e ícone Android nativo; splash mais leve com animações suaves.
 
             Esta versão é exclusivamente fictícia. Não movimenta dinheiro, não processa Pix e não acessa bancos ou APIs financeiras.
 
-            Inclui recibo local fictício de transferência, controle da quantidade de vendas e edição do saldo bloqueado. O recibo não tem validade financeira.
+            Inclui recibo fictício rolável com Nexus Pay LTDA, CNPJ e CPF mascarados aleatórios; o aviso de simulação fica na última linha. Sem validade financeira.
 
             Inclui o pacote web estático e um APK Android de depuração para testes.
           files: |
