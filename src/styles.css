@@ -40,3 +40,5 @@
 
 /* Recibo visual ampliado e rolável: identificadores não representam dados reais. */
 .receipt-wrap{max-height:calc(100dvh - 112px);overflow-y:auto;overscroll-behavior:contain;padding:4px 5px}.receipt-card{padding:34px 36px 22px}.receipt-title{font-size:28px}.receipt-party{padding:20px}.receipt-party>b{font-size:15px}.receipt-party>small{font-size:11px}.receipt-meta{padding:6px 16px}.receipt-meta>div{padding:11px 0;align-items:flex-start}.receipt-meta>div>b{max-width:65%;overflow-wrap:anywhere;text-align:right;font-size:12px}.receipt-sim-stamp{margin-top:20px;padding-top:12px;font-size:10px;line-height:1.6}@media(max-width:520px){.receipt-card{padding:24px 20px 18px}.receipt-title{font-size:24px}.receipt-meta>div{gap:9px}.receipt-meta>div>b{font-size:10px}}
+
+.receipt-sim-stamp{display:table;margin:18px auto 0;padding:5px 10px;border:1px solid #d8e7df;border-radius:999px;color:#527263;font-size:8px;font-weight:700;letter-spacing:.7px}
