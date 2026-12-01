@@ -1,232 +1,217 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, Camera,
-  Check, ChevronRight, CircleHelp, Copy, CreditCard, Eye, EyeOff,
-  FileDown, History, Home, LogOut, Menu, Plus, QrCode, Settings,
-  ShieldCheck, Sparkles, UserRound, Users, Wallet, X
+  Activity, ArrowDownLeft, ArrowDownRight, ArrowLeftRight, ArrowUpRight,
+  Bell, BellRing, Blocks, BriefcaseBusiness, CalendarClock, Check, CheckCircle2,
+  ChevronDown, ChevronRight, CircleHelp, Clock3, Copy, CreditCard, Download,
+  Eye, EyeOff, FileText, Filter, Gauge, Gift, Globe2, Home, Link2, ListFilter,
+  LockKeyhole, LogOut, Menu, MoreHorizontal, Package, Plus, QrCode, RefreshCw,
+  Search, Settings2, ShieldCheck, ShoppingBag, Sparkles, Target, TrendingDown,
+  TrendingUp, Wallet, Webhook, X, Zap
 } from "lucide-react";
 
-const initialTransactions = [
-  { id: "NX-8F2A91", title: "Crédito inicial", detail: "Ajuste fictício", amount: 2450, date: new Date().toISOString(), type: "in", status: "Concluída" },
-  { id: "NX-7C1D40", title: "Transferência teste", detail: "Para Marina • ambiente local", amount: -85.5, date: new Date(Date.now() - 86400000).toISOString(), type: "out", status: "Concluída" },
-  { id: "NX-5B9E12", title: "Crédito de teste", detail: "Simulação", amount: 120, date: new Date(Date.now() - 172800000).toISOString(), type: "in", status: "Concluída" }
+const KEY = "nexuspay-studio-v3";
+const money = (n) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(n) || 0);
+const newId = () => Math.random().toString(36).slice(2, 8).toUpperCase();
+const today = () => new Date().toISOString();
+const initial = {
+  balance: 2981.5,
+  transactions: [
+    { id: "A8F291", title: "Saldo inicial", detail: "Crédito de demonstração", amount: 2450, date: today(), type: "in" },
+    { id: "C1D405", title: "Café do Centro", detail: "Compra fictícia · Alimentação", amount: -28.5, date: new Date(Date.now() - 86400000).toISOString(), type: "out" },
+    { id: "B9E126", title: "Reserva objetivo", detail: "Transferência simulada", amount: -120, date: new Date(Date.now() - 172800000).toISOString(), type: "out" },
+    { id: "51A9EE", title: "Freelance de design", detail: "Entrada demonstrativa", amount: 680, date: new Date(Date.now() - 259200000).toISOString(), type: "in" }
+  ],
+  purchases: [
+    { id: "p1", name: "Café e pão de queijo", category: "Alimentação", amount: 28.5, date: today() },
+    { id: "p2", name: "Livro de ideias", category: "Compras", amount: 74.9, date: new Date(Date.now() - 86400000).toISOString() },
+    { id: "p3", name: "Assinatura de música", category: "Assinaturas", amount: 21.9, date: new Date(Date.now() - 172800000).toISOString() }
+  ],
+  plans: [
+    { id: "essencial", name: "Nexus Essencial", price: 0, color: "mint", description: "O básico para explorar sua conta", active: true, perks: ["Conta de demonstração", "Até 3 cartões virtuais", "Suporte padrão"] },
+    { id: "plus", name: "Nexus Plus", price: 19.9, color: "violet", description: "Mais controle no dia a dia", active: false, perks: ["Cartões ilimitados", "Metas de reserva", "Relatórios mensais"] },
+    { id: "ultra", name: "Nexus Ultra", price: 39.9, color: "gold", description: "Todos os recursos, em um só lugar", active: false, perks: ["Tudo do Plus", "Alertas personalizados", "Experiência prioritária"] }
+  ],
+  connections: [
+    { id: "pix", name: "Nexus Pix", detail: "Chaves e pagamentos em modo demonstração", icon: "zap", connected: true, tag: "SIMULADO" },
+    { id: "shop", name: "Loja de demonstração", detail: "Pedidos e compras fictícias", icon: "bag", connected: false, tag: "CATÁLOGO" },
+    { id: "webhook", name: "Webhooks de teste", detail: "Eventos apenas nesta interface", icon: "webhook", connected: false, tag: "DEV" },
+    { id: "sheets", name: "Planilha financeira", detail: "Conexão visual sem acesso externo", icon: "file", connected: false, tag: "EM BREVE" }
+  ],
+  reminders: [
+    { id: "r1", title: "Confira suas metas", message: "Uma olhadinha nas suas reservas?", every: 60, active: true, lastAt: Date.now() }
+  ],
+  notifications: [{ id: "n1", title: "Seu espaço Nexus está pronto", message: "Explore os recursos em modo demonstração.", date: today(), unread: true }],
+  goals: [
+    { id: "g1", name: "Viagem de fim de ano", target: 5000, saved: 1350, icon: "✈️" },
+    { id: "g2", name: "Meu próximo notebook", target: 8000, saved: 2200, icon: "💻" }
+  ],
+  autoSave: { enabled: false, percent: 5 },
+  autoWithdraw: { enabled: false, amount: 50, every: 7, lastAt: Date.now() },
+  profile: { name: "Davi", username: "@desassocia" }
+};
+
+function loadData() {
+  try { return { ...initial, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return initial; }
+}
+const navGroups = [
+  { title: "VISÃO GERAL", items: [{ id: "home", label: "Dashboard", icon: Home }, { id: "activity", label: "Movimentações", icon: Activity }, { id: "purchases", label: "Compras", icon: ShoppingBag }] },
+  { title: "GERENCIAR", items: [{ id: "plans", label: "Planos", icon: Sparkles }, { id: "connections", label: "Conexões e API", icon: Blocks }, { id: "notifications", label: "Notificações", icon: Bell }, { id: "savings", label: "Reservas", icon: Target }] }
 ];
 
-const money = (value) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
-const makeId = () => "NX-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-
 export default function App() {
-  const saved = (() => { try { return JSON.parse(localStorage.getItem("nexuspay-demo") || "{}"); } catch { return {}; } })();
+  const [data, setData] = useState(loadData);
   const [tab, setTab] = useState("home");
-  const [balance, setBalance] = useState(saved.balance ?? 2450);
-  const [visible, setVisible] = useState(true);
-  const [transactions, setTransactions] = useState(saved.transactions ?? initialTransactions);
-  const [profile, setProfile] = useState(saved.profile ?? { name: "Davi", username: "@desassocia", photo: "" });
+  const [showBalance, setShowBalance] = useState(true);
   const [modal, setModal] = useState("");
-  const [amount, setAmount] = useState("");
-  const [recipient, setRecipient] = useState("");
-  const [notice, setNotice] = useState("");
-  const [admin, setAdmin] = useState(false);
-  const [adminPin, setAdminPin] = useState("");
-  const [adminAmount, setAdminAmount] = useState("");
-  const [editingName, setEditingName] = useState(profile.name);
-  const [editingUser, setEditingUser] = useState(profile.username);
-  const [inlineEditing, setInlineEditing] = useState("");
-  const [inlineValue, setInlineValue] = useState("");
-  const inlineInputRef = useRef(null);
-  const fileRef = useRef(null);
+  const [toast, setToast] = useState("");
+  const [form, setForm] = useState({});
+  const [search, setSearch] = useState("");
+  const [period, setPeriod] = useState("30 dias");
+  const [clock, setClock] = useState(Date.now());
 
-  useEffect(() => { try { localStorage.setItem("nexuspay-demo", JSON.stringify({ balance, transactions, profile })); } catch { showNotice("Armazenamento cheio. Tente remover a foto do perfil."); } }, [balance, transactions, profile]);
-
-  const sorted = useMemo(() => [...transactions].sort((a,b) => new Date(b.date)-new Date(a.date)), [transactions]);
-  const showNotice = (message) => { setNotice(message); window.setTimeout(() => setNotice(""), 2600); };
-
-  function addTransaction(title, detail, value, type) {
-    const item = { id: makeId(), title, detail, amount: value, date: new Date().toISOString(), type, status: "Concluída" };
-    setTransactions((old) => [item, ...old]);
-  }
-
-  function adjustBalance(direction) {
-    const value = Number(amount.replace(",", "."));
-    if (!Number.isFinite(value) || value <= 0 || value > 1000000) return showNotice("Digite um valor válido.");
-    const delta = direction === "in" ? value : -value;
-    if (balance + delta < 0) return showNotice("Saldo disponível insuficiente.");
-    setBalance((old) => old + delta);
-    addTransaction(direction === "in" ? "Adição de saldo teste" : "Retirada de saldo teste", "Movimentação fictícia", delta, direction);
-    setAmount("");
-    setModal("");
-    showNotice("Movimentação simulada registrada.");
-  }
-
-  function transfer() {
-    const value = Number(amount.replace(",", "."));
-    if (!recipient.trim()) return showNotice("Informe o usuário de teste.");
-    if (!Number.isFinite(value) || value <= 0) return showNotice("Digite um valor válido.");
-    if (value > balance) return showNotice("Saldo disponível insuficiente.");
-    setBalance((old) => old - value);
-    addTransaction("Transferência de teste", "Para " + recipient.trim(), -value, "out");
-    setAmount(""); setRecipient(""); setModal("");
-    showNotice("Transferência simulada concluída.");
-  }
-
-  function startInlineEdit(field) {
-    setInlineValue(profile[field] || "");
-    setInlineEditing(field);
-    requestAnimationFrame(() => inlineInputRef.current?.focus());
-  }
-
-  function saveInlineEdit() {
-    if (!inlineEditing) return;
-    const field = inlineEditing;
-    const value = inlineValue.trim();
-    if (value) {
-      setProfile((p) => ({
-        ...p,
-        [field]: field === "username" ? (value.startsWith("@") ? value : "@" + value) : value
-      }));
-      showNotice("Perfil atualizado.");
+  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(data)); }, [data]);
+  useEffect(() => { const id = setInterval(() => setClock(Date.now()), 15000); return () => clearInterval(id); }, []);
+  useEffect(() => {
+    const now = Date.now();
+    const due = data.reminders.filter((r) => r.active && now - r.lastAt >= r.every * 60000);
+    if (due.length) {
+      setData((d) => ({ ...d, reminders: d.reminders.map((r) => due.some((x) => x.id === r.id) ? { ...r, lastAt: now } : r), notifications: [...due.map((r) => ({ id: newId(), title: r.title, message: r.message, date: today(), unread: true })), ...d.notifications] }));
+      notify(`Lembrete: ${due[0].title}`);
     }
-    setInlineEditing("");
-  }
+    const aw = data.autoWithdraw;
+    if (aw.enabled && now - aw.lastAt >= aw.every * 86400000) {
+      setData((d) => {
+        if (!d.autoWithdraw.enabled || now - d.autoWithdraw.lastAt < d.autoWithdraw.every * 86400000) return d;
+        if (d.balance < d.autoWithdraw.amount) return { ...d, autoWithdraw: { ...d.autoWithdraw, lastAt: now }, notifications: [{ id: newId(), title: "Saque automático pausado", message: "Saldo fictício insuficiente para esta simulação.", date: today(), unread: true }, ...d.notifications] };
+        const t = { id: newId(), title: "Saque automático", detail: "Simulação programada", amount: -d.autoWithdraw.amount, date: today(), type: "out" };
+        return { ...d, balance: d.balance - d.autoWithdraw.amount, transactions: [t, ...d.transactions], autoWithdraw: { ...d.autoWithdraw, lastAt: now }, notifications: [{ id: newId(), title: "Saque automático simulado", message: `${money(d.autoWithdraw.amount)} registrado no histórico fictício.`, date: today(), unread: true }, ...d.notifications] };
+      });
+      notify(data.balance < aw.amount ? "Saque fictício pausado: saldo insuficiente." : "Saque automático de demonstração executado.");
+    }
+  }, [clock]);
 
-  function cancelInlineEdit() {
-    setInlineEditing("");
-    setInlineValue("");
-  }
+  const tx = useMemo(() => [...data.transactions].sort((a, b) => new Date(b.date) - new Date(a.date)), [data.transactions]);
+  const unread = data.notifications.filter((n) => n.unread).length;
+  const totalIn = data.transactions.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0);
+  const totalOut = data.transactions.filter((t) => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+  const visibleTx = tx.filter((t) => `${t.title} ${t.detail}`.toLowerCase().includes(search.toLowerCase()));
+  const notify = (text) => { setToast(text); window.clearTimeout(window.__nxToast); window.__nxToast = window.setTimeout(() => setToast(""), 3000); };
+  const update = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  const open = (name, values = {}) => { setForm(values); setModal(name); };
+  const addTx = (title, detail, amount, type) => ({ id: newId(), title, detail, amount, date: today(), type });
+  const close = () => setModal("");
+  const recordExpense = (name, category, amount) => {
+    const value = Number(String(amount).replace(",", "."));
+    if (!name?.trim() || !Number.isFinite(value) || value <= 0) return notify("Informe uma descrição e um valor válido.");
+    if (value > data.balance) return notify("Seu saldo fictício não é suficiente.");
+    const item = { id: newId(), name: name.trim(), category: category || "Outros", amount: value, date: today() };
+    setData((d) => ({ ...d, balance: d.balance - value, purchases: [item, ...d.purchases], transactions: [addTx(name.trim(), `Compra fictícia · ${category || "Outros"}`, -value, "out"), ...d.transactions] }));
+    close(); notify("Compra fictícia adicionada ao seu histórico.");
+  };
+  const addFunds = (amount) => {
+    const value = Number(String(amount).replace(",", "."));
+    if (!Number.isFinite(value) || value <= 0) return notify("Digite um valor positivo.");
+    setData((d) => {
+      const fee = d.autoSave.enabled ? Math.min(value, value * d.autoSave.percent / 100) : 0;
+      let goals = d.goals;
+      if (fee && goals.length) goals = goals.map((g, i) => i === 0 ? { ...g, saved: g.saved + fee } : g);
+      return { ...d, balance: d.balance + value - fee, goals, transactions: [addTx("Adicionar saldo fictício", fee ? `Crédito simulado · ${money(fee)} para reserva automática` : "Crédito de demonstração", value - fee, "in"), ...d.transactions] };
+    });
+    close(); notify("Saldo fictício atualizado.");
+  };
+  const transfer = (recipient, amount) => {
+    const value = Number(String(amount).replace(",", "."));
+    if (!recipient?.trim() || !Number.isFinite(value) || value <= 0) return notify("Preencha o destinatário de teste e o valor.");
+    if (value > data.balance) return notify("Saldo fictício insuficiente.");
+    setData((d) => ({ ...d, balance: d.balance - value, transactions: [addTx("Transferência simulada", `Para ${recipient.trim()}`, -value, "out"), ...d.transactions] }));
+    close(); notify("Transferência de demonstração registrada.");
+  };
+  const copyText = async (text, message = "Copiado para a área de transferência.") => { try { await navigator.clipboard.writeText(text); notify(message); } catch { notify("Não foi possível copiar automaticamente. Selecione o código para copiar."); } };
+  const exportData = () => { const blob = new Blob([JSON.stringify({ aviso: "DEMONSTRAÇÃO — dados fictícios", exportadoEm: today(), ...data }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "nexuspay-demonstracao.json"; a.click(); URL.revokeObjectURL(a.href); };
+  const addReminder = () => {
+    const every = Number(form.every);
+    if (!form.title?.trim() || !Number.isFinite(every) || every < 1) return notify("Informe o título e um intervalo de pelo menos 1 minuto.");
+    setData((d) => ({ ...d, reminders: [{ id: newId(), title: form.title.trim(), message: form.message?.trim() || "Seu lembrete programado do Nexus Pay.", every, active: true, lastAt: Date.now() }, ...d.reminders] }));
+    close(); notify("Lembrete salvo. Ele aparece enquanto o app estiver aberto.");
+  };
+  const title = ({ home: "Dashboard", activity: "Movimentações", purchases: "Compras", plans: "Planos", connections: "Conexões e API", notifications: "Notificações", savings: "Reservas" })[tab] || "Dashboard";
 
-  function saveProfile() {
-    setProfile((p) => ({ ...p, name: editingName.trim() || p.name, username: (editingUser.trim().startsWith("@") ? editingUser.trim() : "@" + editingUser.trim()) || p.username }));
-    setModal(""); showNotice("Perfil atualizado.");
-  }
-
-  function uploadPhoto(file) {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) return showNotice("Escolha uma imagem.");
-    if (file.size > 3 * 1024 * 1024) return showNotice("A imagem deve ter até 3 MB.");
-    const reader = new FileReader();
-    reader.onload = () => setProfile((p) => ({ ...p, photo: String(reader.result) }));
-    reader.readAsDataURL(file);
-  }
-
-  function openAdmin() {
-    if (admin) return setModal("admin");
-    setModal("admin-login");
-  }
-
-  function loginAdmin() {
-    if (adminPin !== "1234") return showNotice("PIN de demonstração incorreto.");
-    setAdmin(true); setAdminPin(""); setModal("admin"); showNotice("Painel de demonstração aberto.");
-  }
-
-  function adminAdjust() {
-    const value = Number(adminAmount.replace(",", "."));
-    if (!Number.isFinite(value) || value === 0 || Math.abs(value) > 1000000) return showNotice("Informe um valor válido. Use negativo para retirar.");
-    if (balance + value < 0) return showNotice("O saldo não pode ficar negativo.");
-    setBalance((old) => old + value);
-    addTransaction("Ajuste administrativo teste", "Painel de demonstração", value, value >= 0 ? "in" : "out");
-    setAdminAmount(""); showNotice("Ajuste fictício aplicado.");
-  }
-
-  function exportReceipt(item) {
-    const text = [
-      "NEXUS PAY — COMPROVANTE DE DEMONSTRAÇÃO",
-      "SIMULAÇÃO — SEM VALOR FINANCEIRO",
-      "",
-      "Transação: " + item.id,
-      "Descrição: " + item.title,
-      "Detalhes: " + item.detail,
-      "Valor: " + money(Math.abs(item.amount)),
-      "Tipo: " + (item.amount >= 0 ? "Entrada simulada" : "Saída simulada"),
-      "Data: " + new Date(item.date).toLocaleString("pt-BR"),
-      "Status: " + item.status,
-      "",
-      "Este documento é fictício e não comprova pagamento real."
-    ].join("\n");
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = item.id + "-simulacao.txt"; a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  const nav = [
-    { id: "home", label: "Início", icon: Home },
-    { id: "activity", label: "Atividade", icon: Activity },
-    { id: "profile", label: "Perfil", icon: UserRound }
-  ];
-
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <button className="brand" onClick={() => setTab("home")} aria-label="Nexus Pay início">
-          <span className="brand-mark"><span /></span><span>NEXUS<span className="brand-light">PAY</span></span>
-        </button>
-        <div className="top-actions">
-          <span className="demo-pill"><i /> DEMO</span>
-          <button className="icon-button" aria-label="Notificações" onClick={() => showNotice("Você está em um ambiente de demonstração.")}><Bell size={19}/></button>
-          <button className="avatar" onClick={() => setTab("profile")}>
-            {profile.photo ? <img src={profile.photo} alt="Foto do perfil"/> : profile.name.slice(0,1).toUpperCase()}
-          </button>
-        </div>
-      </header>
-
-      <main className="main-content">
-        <div className="welcome-row">
-          <div><p className="eyebrow">SUA CARTEIRA DIGITAL</p><h1>Olá, {inlineEditing === "username" ? <input ref={inlineInputRef} className="inline-name-input greeting-input" value={inlineValue} onChange={(e) => setInlineValue(e.target.value)} onBlur={saveInlineEdit} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") cancelInlineEdit(); }} aria-label="Editar usuário"/> : <button className="inline-name-button" onClick={() => startInlineEdit("username")} title="Toque para editar usuário">{profile.username.startsWith("@") ? profile.username : "@" + profile.username}</button>} <span className="wave">✦</span></h1><p className="muted">Tudo certo por aqui.</p></div>
-          <button className="round-button" onClick={openAdmin} aria-label="Painel administrativo"><Settings size={19}/></button>
-        </div>
-
-        {tab === "home" && <>
-          <section className="balance-card">
-            <div className="card-glow" />
-            <div className="balance-top"><span><Wallet size={16}/> SALDO DISPONÍVEL</span><button onClick={() => setVisible(!visible)} aria-label="Mostrar ou ocultar saldo">{visible ? <Eye size={18}/> : <EyeOff size={18}/>}</button></div>
-            <div className="balance-value">{visible ? money(balance) : "••••••"}</div>
-            <div className="balance-bottom"><span className="account-tag">Nº 0084 • 0291</span></div>
-          </section>
-
-          <section className="quick-actions">
-            <button onClick={() => {setModal("add");setAmount("");}}><span className="action-icon green"><Plus/></span><b>Adicionar</b><small>Saldo teste</small></button>
-            <button onClick={() => {setModal("transfer");setAmount("");}}><span className="action-icon"><ArrowUpRight/></span><b>Transferir</b><small>Entre usuários</small></button>
-            <button onClick={() => {setModal("withdraw");setAmount("");}}><span className="action-icon"><ArrowDownLeft/></span><b>Retirar</b><small>Saldo teste</small></button>
-            <button onClick={() => showNotice("QR Code demonstrativo: pagamentos reais não estão habilitados.")}><span className="action-icon"><QrCode/></span><b>Meu QR</b><small>Demonstrativo</small></button>
-          </section>
-
-          <section className="section-block">
-            <div className="section-heading"><div><p className="eyebrow">VISÃO GERAL</p><h2>Movimentações recentes</h2></div><button className="text-button" onClick={() => setTab("activity")}>Ver todas <ChevronRight size={15}/></button></div>
-            <div className="transaction-list">
-              {sorted.slice(0,3).map((item) => <Transaction key={item.id} item={item} onReceipt={exportReceipt}/>)}
-            </div>
-          </section>
-          <div className="notice-card"><ShieldCheck size={20}/><div><b>Ambiente protegido de testes</b><p>Os valores e transferências são fictícios e ficam salvos apenas neste dispositivo.</p></div></div>
-        </>}
-
-        {tab === "activity" && <section className="section-block page-section"><p className="eyebrow">EXTRATO</p><h2>Seu histórico</h2><p className="muted page-subtitle">Todas as movimentações desta demonstração.</p><div className="transaction-list">{sorted.map((item) => <Transaction key={item.id} item={item} onReceipt={exportReceipt}/>)}</div></section>}
-
-        {tab === "profile" && <section className="section-block page-section"><p className="eyebrow">CONTA</p><h2>Seu perfil</h2><div className="profile-card"><button className="profile-photo" onClick={() => fileRef.current?.click()}>{profile.photo ? <img src={profile.photo} alt="Foto do perfil"/> : profile.name.slice(0,1).toUpperCase()}<span><Camera size={15}/></span></button>{inlineEditing === "name" ? <input ref={inlineInputRef} className="inline-name-input profile-name-input" value={inlineValue} onChange={(e) => setInlineValue(e.target.value)} onBlur={saveInlineEdit} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") cancelInlineEdit(); }} aria-label="Editar nome"/> : <button className="inline-name-button profile-name-button" onClick={() => startInlineEdit("name")} title="Toque para editar nome">{profile.name}</button>}{inlineEditing === "username" ? <input ref={inlineInputRef} className="inline-name-input profile-user-input" value={inlineValue} onChange={(e) => setInlineValue(e.target.value)} onBlur={saveInlineEdit} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") cancelInlineEdit(); }} aria-label="Editar usuário"/> : <button className="muted inline-name-button profile-user-button" onClick={() => startInlineEdit("username")} title="Toque para editar usuário">{profile.username}</button>}<span className="demo-pill profile-demo"><i/> CONTA DE TESTE</span><p className="inline-edit-hint">Toque no nome ou usuário para editar.</p><input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => uploadPhoto(e.target.files?.[0])}/></div><button className="settings-row" onClick={openAdmin}><span><ShieldCheck/> Painel administrativo</span><ChevronRight/></button><button className="settings-row" onClick={() => showNotice("Nexus Pay é um simulador, não uma instituição financeira.")}><span><CircleHelp/> Sobre o Nexus Pay</span><ChevronRight/></button></section>}
+  return <div className="app-frame">
+    <aside className="sidebar">
+      <button className="brand" onClick={() => setTab("home")}><span className="brand-icon"><span/></span><span>NEXUS<span className="brand-soft">PAY</span><small>FINANCE STUDIO</small></span></button>
+      <div className="demo-banner"><span className="demo-light"/> AMBIENTE DEMO <span className="demo-lock"><LockKeyhole size={12}/></span></div>
+      <nav className="side-nav">{navGroups.map((group) => <div className="nav-group" key={group.title}><p>{group.title}</p>{group.items.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${tab === id ? "selected" : ""}`} onClick={() => setTab(id)}><Icon size={18}/><span>{label}</span>{id === "notifications" && unread > 0 && <i className="nav-count">{unread}</i>}</button>)}</div>)}</nav>
+      <div className="sidebar-bottom"><div className="support-box"><div className="support-icon"><CircleHelp size={17}/></div><b>Explorando o Nexus?</b><p>Este é um espaço de demonstração. Experimente sem medo.</p><button onClick={() => notify("Tudo aqui é fictício e fica salvo neste navegador.")}>Saiba mais <ChevronRight size={13}/></button></div><button className="user-mini" onClick={() => open("profile")}><span className="avatar">{data.profile.name.slice(0, 1).toUpperCase()}</span><span className="user-meta"><b>{data.profile.name}</b><small>Conta de teste</small></span><MoreHorizontal size={18}/></button></div>
+    </aside>
+    <div className="main-column">
+      <header className="topbar"><div className="crumb"><span>Workspace</span><ChevronRight size={14}/><b>{title}</b><span className="live-pill"><i/> DEMO</span></div><div className="top-tools"><span className="today-label"><CalendarClock size={15}/>{new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}</span><button className="top-icon" aria-label="Notificações" onClick={() => { setTab("notifications"); setData((d) => ({ ...d, notifications: d.notifications.map((n) => ({ ...n, unread: false })) })); }}><Bell size={18}/>{unread > 0 && <i/>}</button><button className="avatar top-avatar" onClick={() => open("profile")}>{data.profile.name.slice(0, 1).toUpperCase()}</button></div></header>
+      <main className="page-content">
+        <div className="page-heading"><div><p className="eyebrow">{tab === "home" ? `BOM DIA, ${data.profile.name.split(" ")[0].toUpperCase()}` : `NEXUS PAY / ${title.toUpperCase()}`}</p><h1>{tab === "home" ? "Resumo da conta" : title}</h1><p>{tab === "home" ? "O que entrou, o que saiu e o que ainda está a caminho." : pageDescription(tab)}</p></div><div className="heading-actions">{tab === "home" && <button className="button button-quiet" onClick={exportData}><Download size={15}/> Exportar</button>}<button className="button button-primary" onClick={() => open("add-funds")}><Plus size={16}/> Adicionar saldo</button></div></div>
+        <div className="demo-notice"><ShieldCheck size={16}/><span><b>Modo de demonstração:</b> nenhum dinheiro real é movimentado. Dados salvos somente neste navegador.</span><button onClick={() => notify("Sem conexão bancária real, sem transferências reais e sem cobrança.")} aria-label="Mais informações"><CircleHelp size={15}/></button></div>
+        {tab === "home" && <Dashboard data={data} tx={tx} totalIn={totalIn} totalOut={totalOut} showBalance={showBalance} setShowBalance={setShowBalance} setTab={setTab} open={open} addFunds={addFunds} transfer={transfer} recordExpense={recordExpense} copyText={copyText} notify={notify} />}
+        {tab === "activity" && <ActivityPage tx={visibleTx} search={search} setSearch={setSearch} period={period} setPeriod={setPeriod} exportData={exportData} />}
+        {tab === "purchases" && <PurchasesPage purchases={data.purchases} open={open} recordExpense={recordExpense} />}
+        {tab === "plans" && <PlansPage plans={data.plans} setData={setData} notify={notify} />}
+        {tab === "connections" && <ConnectionsPage connections={data.connections} setData={setData} notify={notify} />}
+        {tab === "notifications" && <NotificationsPage data={data} setData={setData} open={open} addReminder={addReminder} notify={notify} />}
+        {tab === "savings" && <SavingsPage data={data} setData={setData} open={open} notify={notify} />}
       </main>
-
-      <nav className="bottom-nav">{nav.map(({id,label,icon:Icon}) => <button key={id} className={tab===id?"active":""} onClick={() => setTab(id)}><Icon size={20}/><span>{label}</span></button>)}</nav>
-
-      {notice && <div className="toast"><Check size={16}/>{notice}</div>}
-
-      {modal && <div className="modal-backdrop" onClick={() => setModal("")}><section className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-head"><div><p className="eyebrow">NEXUS PAY • DEMO</p><h2>{modal==="add"?"Adicionar saldo":modal==="withdraw"?"Retirar saldo":modal==="transfer"?"Nova transferência":modal==="edit-profile"?"Editar perfil":modal==="admin-login"?"Acesso administrativo":"Painel administrativo"}</h2></div><button className="icon-button" onClick={() => setModal("")}><X/></button></div>
-        {(modal==="add" || modal==="withdraw") && <><label>Valor da simulação</label><div className="amount-input"><span>R$</span><input autoFocus inputMode="decimal" placeholder="0,00" value={amount} onChange={(e)=>setAmount(e.target.value)}/></div><p className="helper">Este valor não representa dinheiro real.</p><button className="primary-button" onClick={()=>adjustBalance(modal==="add"?"in":"out")}>Confirmar simulação</button></>}
-        {modal==="transfer" && <><label>Usuário de destino</label><input className="field" placeholder="@usuario_teste" value={recipient} onChange={(e)=>setRecipient(e.target.value)}/><label>Valor da simulação</label><div className="amount-input"><span>R$</span><input inputMode="decimal" placeholder="0,00" value={amount} onChange={(e)=>setAmount(e.target.value)}/></div><p className="helper">A transferência é registrada somente neste dispositivo.</p><button className="primary-button" onClick={transfer}>Transferir no modo teste</button></>}
-        
-        {modal==="admin-login" && <><p className="helper">Acesso de demonstração. PIN inicial: <b>1234</b>. Não use este acesso em produção.</p><label>PIN de teste</label><input className="field" type="password" inputMode="numeric" value={adminPin} onChange={(e)=>setAdminPin(e.target.value)} placeholder="Digite 1234"/><button className="primary-button" onClick={loginAdmin}>Entrar no painel</button></>}
-        {modal==="admin" && <><div className="admin-warning"><ShieldCheck size={18}/> Painel local de demonstração. Não há autenticação segura nem servidor.</div><div className="admin-balance"><span>Saldo atual</span><b>{money(balance)}</b></div><label>Ajuste de saldo (use - para retirar)</label><div className="amount-input"><span>R$</span><input inputMode="decimal" placeholder="0,00 ou -0,00" value={adminAmount} onChange={(e)=>setAdminAmount(e.target.value)}/></div><button className="primary-button" onClick={adminAdjust}>Aplicar ajuste fictício</button><button className="secondary-button full" onClick={()=>{setAdmin(false);setModal("");showNotice("Sessão administrativa encerrada.");}}><LogOut size={16}/> Sair do painel</button></>}
-        <div className="simulation-stamp">SIMULAÇÃO • SEM VALOR FINANCEIRO</div>
-      </section></div>}
-      <footer className="app-footer">NEXUS PAY <span>•</span> PROTÓTIPO 0.1.0 <span>•</span> NÃO É UM BANCO</footer>
+      <footer className="app-footer"><span className="footer-mark">N</span><span>NEXUS PAY STUDIO</span><span className="footer-dot">•</span><span>PROTÓTIPO VISUAL</span><span className="footer-spacer"/><button onClick={() => notify("Simulador visual. Nenhum dado bancário é conectado.")}>Sobre o ambiente</button></footer>
     </div>
-  );
+    <nav className="mobile-nav"><button onClick={() => open("transfer")}><ArrowUpRight size={19}/><span>Enviar</span></button><button onClick={() => open("pix")}><ArrowDownLeft size={19}/><span>Receber</span></button><button className={tab === "home" ? "on home-nav" : "home-nav"} onClick={() => setTab("home")}><span className="nav-home-icon"><Home size={20}/></span><span>Início</span></button><button className={tab === "activity" ? "on" : ""} onClick={() => setTab("activity")}><Activity size={19}/><span>Extrato</span></button><button onClick={() => open("menu")}><Menu size={20}/><span>Menu</span></button></nav>
+    {toast && <div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
+    {modal && <Modal modal={modal} close={close} form={form} update={update} data={data} setData={setData} addFunds={addFunds} transfer={transfer} recordExpense={recordExpense} addReminder={addReminder} notify={notify} copyText={copyText} setTab={setTab}/>}
+  </div>;
 }
 
-function Transaction({ item, onReceipt }) {
-  const incoming = item.amount >= 0;
-  return <article className="transaction">
-    <div className={"transaction-icon "+(incoming?"incoming":"outgoing")}>{incoming?<ArrowDownLeft size={19}/>:<ArrowUpRight size={19}/>}</div>
-    <div className="transaction-info"><b>{item.title}</b><span>{item.detail}</span><small>{new Date(item.date).toLocaleDateString("pt-BR")} • {item.id}</small></div>
-    <div className="transaction-value"><b className={incoming?"positive":"negative"}>{incoming?"+":"−"}{money(Math.abs(item.amount))}</b><button onClick={()=>onReceipt(item)} title="Exportar comprovante de demonstração"><FileDown size={15}/></button></div>
-  </article>;
+function pageDescription(id) {
+  return ({ activity: "Acompanhe entradas e saídas fictícias da sua conta.", purchases: "Adicione compras inventadas e veja o saldo mudar no modo teste.", plans: "Conheça opções de assinatura cenográficas e escolha a sua.", connections: "Explore integrações ilustrativas. Nenhum serviço externo é conectado.", notifications: "Configure lembretes que aparecem enquanto esta página estiver aberta.", savings: "Organize saldo fictício em objetivos e configure regras de demonstração." })[id];
 }
+function Dashboard({ data, tx, totalIn, totalOut, showBalance, setShowBalance, setTab, open, addFunds, transfer, recordExpense, copyText, notify }) {
+  const code = `00020126580014BR.GOV.BCB.PIX0136nexus-demo-${newId().toLowerCase()}520400005303986540${String((15.9).toFixed(2)).length}15.905802BR5913NEXUS DEMO6009SAO PAULO62070503***6304DEMO`;
+  const bars = [44, 58, 40, 71, 50, 66, 48, 82, 60, 73, 53, 91];
+  return <>
+    <div className="hero-grid">
+      <section className="balance-panel"><div className="balance-panel-top"><span className="balance-label"><span className="balance-symbol"><Wallet size={15}/></span> DISPONÍVEL AGORA</span><button className="eye-button" onClick={() => setShowBalance(!showBalance)} aria-label="Mostrar ou ocultar saldo">{showBalance ? <Eye size={17}/> : <EyeOff size={17}/>}</button></div><div className="big-balance">{showBalance ? money(data.balance) : "R$ ••••••"}</div><div className="balance-difference">Diferença no período <b>{showBalance ? "+" + money(totalIn - totalOut) : "R$ •••••"}</b></div><div className="balance-mini-stats"><div><span><CreditCard size={13}/> Na conta</span><b>{showBalance ? money(data.balance) : "R$ ••••"}</b></div><div><span><LockKeyhole size={13}/> Bloqueado</span><b>R$ 0,00</b></div><div><span><Clock3 size={13}/> A caminho</span><b>{showBalance ? money(Math.max(0, totalIn - totalOut)) : "R$ ••••"}</b></div></div><div className="balance-actions"><button onClick={() => open("transfer")}><ArrowUpRight size={15}/>Transferir</button><button onClick={() => open("pix")}><ArrowDownLeft size={15}/>Cobrar</button><button onClick={() => setTab("activity")}><FileText size={15}/>Extrato</button><button onClick={() => notify("Relatórios ilustrativos: ainda não há dados reais conectados.")}><Activity size={15}/>Relatórios</button></div><div className="balance-meta"><span><i className="status-led"/> Conta de demonstração</span><span>•••• 0291</span></div><div className="orb orb-one"/><div className="orb orb-two"/></section>
+      <section className="visual-card"><div className="visual-card-top"><div><p className="eyebrow">FLUXO DE CAIXA</p><b>Visão do período</b></div><button className="select-chip">30 dias <ChevronDown size={13}/></button></div><div className="chart-total">{showBalance ? money(totalIn - totalOut) : "••••••"}<span className="chart-change"><TrendingUp size={13}/> +12,8%</span></div><div className="bar-chart" aria-label="Gráfico ilustrativo de movimentações">{bars.map((h, i) => <div className={`chart-bar ${i === 11 ? "current" : ""}`} key={i} style={{ height: `${h}%` }}><span/></div>)}</div><div className="chart-axis"><span>01 NOV</span><span>08 NOV</span><span>15 NOV</span><span>30 NOV</span></div></section>
+    </div>
+    <section className="approval-card"><div className="approval-title"><Gauge size={19}/><b>Aprovação</b><span>SIMULAÇÃO</span></div><div className="approval-content"><div className="approval-gauge"><div className="gauge-center"><b>—</b><small>SEM DADOS</small></div></div><div className="approval-stats"><div><span>Aprovadas</span><b>0</b></div><div><span>Pendentes</span><b>0</b></div><div><span>Em análise</span><b>0</b></div></div></div><div className="approval-foot"><span><span className="status-led"/> Monitoramento visual</span><small>Nenhuma transação real conectada</small></div></section>
+    <div className="stats-row"><Stat icon={ArrowDownLeft} label="Na conta" value={showBalance ? money(data.balance) : "R$ •••••"} change="saldo disponível" positive/><Stat icon={LockKeyhole} label="Bloqueado" value="R$ 0,00" change="sem bloqueios"/><Stat icon={Clock3} label="A caminho" value={showBalance ? money(totalIn - totalOut) : "R$ •••••"} change="diferença no período" positive/><Stat icon={ShoppingBag} label="Compras no mês" value={String(data.purchases.length).padStart(2,"0")} change="ver compras" action={() => setTab("purchases")}/></div>
+    <div className="dashboard-columns"><div className="dashboard-main-column"><section className="panel quick-panel"><div className="section-top"><div><p className="eyebrow">ATALHOS</p><h2>O que vamos fazer?</h2></div><span className="micro-tag">TUDO FICTÍCIO</span></div><div className="action-grid"><Action icon={Plus} label="Adicionar saldo" desc="Editar seu saldo" color="green" onClick={() => open("add-funds")}/><Action icon={ArrowLeftRight} label="Transferir" desc="Simular para alguém" color="blue" onClick={() => open("transfer")}/><Action icon={ShoppingBag} label="Nova compra" desc="Inventar uma despesa" color="orange" onClick={() => open("purchase")}/><Action icon={QrCode} label="Pagar copia e cola" desc="Gerar Pix cenográfico" color="violet" onClick={() => open("pix")}/></div></section>
+      <section className="panel transactions-panel"><div className="section-top"><div><p className="eyebrow">ATIVIDADE RECENTE</p><h2>Movimentações</h2></div><button className="text-link" onClick={() => setTab("activity")}>Ver tudo <ChevronRight size={14}/></button></div><div className="transactions-table">{tx.slice(0,5).map((item) => <TransactionRow key={item.id} item={item}/>)}</div></section></div>
+      <div className="dashboard-side-column"><section className="panel goal-preview"><div className="section-top"><div><p className="eyebrow">SEUS OBJETIVOS</p><h2>Reservas</h2></div><button className="small-icon" onClick={() => setTab("savings")}><ChevronRight size={16}/></button></div>{data.goals.slice(0,2).map((g) => <GoalLine key={g.id} goal={g}/>)}<button className="goal-add" onClick={() => open("goal")}> <Plus size={14}/> Nova meta de demonstração</button></section>
+      <section className="pix-callout"><div className="pix-orbit"><QrCode size={22}/></div><div className="pix-callout-text"><span className="pix-kicker">NEXUS PIX · DEMO</span><b>Pagamento cenográfico</b><p>Copie um código de teste e simule o pagamento.</p></div><button className="pix-arrow" onClick={() => open("pix")} aria-label="Abrir pagamento"> <ArrowUpRight size={18}/></button><div className="pix-glow"/></section>
+      <section className="plan-mini"><div className="plan-mini-top"><span className="plan-mini-icon"><Sparkles size={16}/></span><span className="plan-status">SEU PLANO</span><button onClick={() => setTab("plans")}><MoreHorizontal size={17}/></button></div><b>{data.plans.find((p) => p.active)?.name || "Nexus Essencial"}</b><p>Explore planos em modo demonstração.</p><button className="plan-mini-link" onClick={() => setTab("plans")}>Conhecer planos <ChevronRight size={13}/></button></section></div></div>
+  </>;
+}
+function Stat({ icon: Icon, label, value, change, positive, action }) { return <button className={`stat-card ${action ? "stat-click" : ""}`} onClick={action}><span className="stat-icon"><Icon size={17}/></span><span className="stat-label">{label}</span><b>{value}</b><span className={`stat-change ${positive ? "positive" : ""}`}>{positive && <TrendingUp size={12}/>} {change}</span></button>; }
+function Action({ icon: Icon, label, desc, color, onClick }) { return <button className="action-tile" onClick={onClick}><span className={`action-tile-icon ${color}`}><Icon size={18}/></span><span><b>{label}</b><small>{desc}</small></span><ChevronRight className="action-chevron" size={15}/></button>; }
+function TransactionRow({ item }) { const incoming = item.amount >= 0; return <div className="transaction-row"><span className={`tx-icon ${incoming ? "in" : "out"}`}>{incoming ? <ArrowDownLeft size={17}/> : <ArrowUpRight size={17}/>}</span><span className="tx-name"><b>{item.title}</b><small>{item.detail}</small></span><span className="tx-date">{new Date(item.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}</span><span className={`tx-amount ${incoming ? "in-text" : ""}`}>{incoming ? "+" : "−"}{money(Math.abs(item.amount))}</span><span className="tx-demo">DEMO</span></div>; }
+function GoalLine({ goal }) { const percent = Math.min(100, Math.round(goal.saved / goal.target * 100)); return <div className="goal-line"><div className="goal-line-top"><span className="goal-emoji">{goal.icon}</span><span className="goal-line-name"><b>{goal.name}</b><small>{money(goal.saved)} <span>de {money(goal.target)}</span></small></span><strong>{percent}%</strong></div><div className="progress-track"><i style={{ width: `${percent}%` }}/></div></div>; }
+function ActivityPage({ tx, search, setSearch, period, setPeriod, exportData }) { return <><div className="toolbar panel"><label className="search-field"><Search size={16}/><input placeholder="Buscar descrição ou movimentação..." value={search} onChange={(e) => setSearch(e.target.value)}/></label><button className="select-chip"><Filter size={14}/><select value={period} onChange={(e) => setPeriod(e.target.value)}><option>30 dias</option><option>7 dias</option><option>Este ano</option><option>Todo período</option></select><ChevronDown size={13}/></button><button className="button button-quiet" onClick={exportData}><Download size={15}/> Exportar</button></div><div className="panel full-panel"><div className="section-top"><div><p className="eyebrow">EXTRATO DA CONTA</p><h2>Histórico de demonstração</h2></div><span className="micro-tag">{tx.length} REGISTROS</span></div><div className="transactions-table">{tx.length ? tx.map((item) => <TransactionRow key={item.id} item={item}/>) : <Empty icon={ListFilter} title="Nada encontrado" text="Tente outra busca para ver suas movimentações."/>}</div></div></>; }
+function PurchasesPage({ purchases, open, recordExpense }) { const categories = ["Alimentação", "Compras", "Assinaturas", "Transporte", "Casa", "Diversão", "Outros"]; return <><div className="purchase-banner"><div className="purchase-banner-icon"><ShoppingBag size={22}/></div><div><span className="pix-kicker">SEU CANTINHO DE TESTES</span><h2>Compre qualquer coisa. É tudo de mentirinha.</h2><p>Registre um café, uma viagem à Lua ou um dragão de estimação: só o saldo fictício muda.</p></div><button className="button button-light" onClick={() => open("purchase")}> <Plus size={15}/> Inventar compra</button><span className="banner-spark">✦</span></div><div className="purchase-summary"><span className="summary-mark"><BriefcaseBusiness size={17}/></span><span><small>COMPRAS CADASTRADAS</small><b>{purchases.length} itens</b></span><span className="summary-divider"/><span><small>CATEGORIAS</small><b>{new Set(purchases.map((p) => p.category)).size} categorias</b></span><span className="summary-divider"/><span><small>TOTAL FICTÍCIO</small><b>{money(purchases.reduce((s, p) => s + p.amount, 0))}</b></span></div><div className="section-top section-spaced"><div><p className="eyebrow">SEU HISTÓRICO</p><h2>Compras inventadas</h2></div><span className="micro-tag">APENAS DEMO</span></div><div className="purchase-list">{purchases.map((p, i) => <article className="purchase-item" key={p.id}><span className={`purchase-icon pi-${i % 5}`}>{categoryIcon(p.category)}</span><span className="purchase-copy"><b>{p.name}</b><small>{p.category} · {new Date(p.date).toLocaleDateString("pt-BR")}</small></span><span className="purchase-price">−{money(p.amount)}</span><span className="purchase-status">Registrada</span></article>)}</div></>; }
+function categoryIcon(category) { const c = category.toLowerCase(); if (c.includes("comida") || c.includes("alimenta")) return "☕"; if (c.includes("casa")) return "⌂"; if (c.includes("trans")) return "↗"; if (c.includes("diver")) return "✦"; if (c.includes("assin")) return "♫"; return "◇"; }
+function PlansPage({ plans, setData, notify }) { return <><div className="plans-intro"><span className="plans-star"><Sparkles size={21}/></span><div><span className="pix-kicker">SEU PRÓXIMO NÍVEL</span><h2>Um Nexus para cada momento.</h2><p>Escolha um plano só para ver como fica. Nenhuma cobrança acontece.</p></div><span className="plans-decor">N</span></div><div className="plans-grid">{plans.map((p, i) => <article className={`plan-card ${p.color} ${p.active ? "active-plan" : ""}`} key={p.id}>{i === 1 && <span className="popular-tag">MAIS ESCOLHIDO</span>}<div className="plan-card-icon">{i === 0 ? <Wallet size={20}/> : i === 1 ? <Sparkles size={20}/> : <Zap size={20}/>}</div><span className="plan-level">{["COMECE POR AQUI", "UM POUCO MAIS", "EXPERIÊNCIA COMPLETA"][i]}</span><h3>{p.name}</h3><p className="plan-description">{p.description}</p><div className="plan-price">{p.price === 0 ? "Grátis" : <>{money(p.price)}<small>/mês</small></>}</div><ul>{p.perks.map((perk) => <li key={perk}><Check size={14}/>{perk}</li>)}</ul><button className={p.active ? "plan-current" : "button button-plan"} onClick={() => { setData((d) => ({ ...d, plans: d.plans.map((x) => ({ ...x, active: x.id === p.id })) })); notify(`${p.name} selecionado no modo de demonstração.`); }}>{p.active ? <><CheckCircle2 size={15}/> Seu plano atual</> : "Experimentar este plano"}</button><small className="plan-disclaimer">Sem cobrança. Só uma prévia visual.</small></article>)}</div></>; }
+function ConnectionsPage({ connections, setData, notify }) { const icons = { zap: Zap, bag: ShoppingBag, webhook: Webhook, file: FileText }; return <><div className="api-banner"><div className="api-banner-copy"><span className="api-demo-tag"><i/> SANDBOX VISUAL</span><h2>Conecte suas ideias.<br/><span>Sem conectar serviços reais.</span></h2><p>Explore como um painel de integrações poderia funcionar. Os botões alteram apenas este protótipo; nenhuma API é chamada.</p><button className="button button-primary" onClick={() => notify("Chaves, tokens e provedores reais não estão habilitados nesta demo.")}><Link2 size={15}/> Como funcionaria <ChevronRight size={14}/></button></div><div className="api-graphic"><div className="api-core"><span className="brand-icon"><span/></span><b>NEXUS</b><small>DEMO CORE</small></div><div className="api-node node-a"><Globe2 size={17}/></div><div className="api-node node-b"><Webhook size={17}/></div><div className="api-node node-c"><CreditCard size={17}/></div><div className="api-ring ring-a"/><div className="api-ring ring-b"/><div className="api-wire wire-a"/><div className="api-wire wire-b"/><div className="api-wire wire-c"/></div></div><div className="connections-head"><div><p className="eyebrow">CATÁLOGO DE DEMONSTRAÇÃO</p><h2>Conexões disponíveis</h2></div><span className="micro-tag">{connections.filter((c) => c.connected).length} ATIVAS NESTE NAVEGADOR</span></div><div className="connection-grid">{connections.map((c) => { const Icon = icons[c.icon] || Link2; return <article className="connection-card" key={c.id}><div className="connection-top"><span className={`connection-icon ci-${c.id}`}><Icon size={19}/></span><span className="connection-badge">{c.tag}</span><button className="more-dots" onClick={() => notify("Detalhes fictícios: nenhuma credencial foi salva.")}><MoreHorizontal size={17}/></button></div><h3>{c.name}</h3><p>{c.detail}</p><div className="connection-bottom"><span className={c.connected ? "connected-text" : "disconnected-text"}><i/>{c.connected ? "Ativa · local" : "Desconectada"}</span><button className={`toggle ${c.connected ? "toggle-on" : ""}`} aria-label={c.connected ? "Desativar conexão simulada" : "Ativar conexão simulada"} onClick={() => { setData((d) => ({ ...d, connections: d.connections.map((x) => x.id === c.id ? { ...x, connected: !x.connected } : x) })); notify(c.connected ? "Conexão de demonstração pausada." : "Conexão de demonstração ativada — nenhuma API foi chamada."); }}><span/></button></div></article>; })}</div><section className="api-key-panel"><div className="key-icon"><LockKeyhole size={17}/></div><div><b>Chaves de API</b><p>Não há tokens reais neste protótipo. A área é apenas uma prévia da interface.</p></div><button className="button button-quiet" onClick={() => notify("Geração de API key desativada no ambiente visual.")}><Plus size={14}/> Criar chave</button></section></>; }
+function NotificationsPage({ data, setData, open, notify }) { const toggle = (id) => setData((d) => ({ ...d, reminders: d.reminders.map((r) => r.id === id ? { ...r, active: !r.active, lastAt: Date.now() } : r) })); return <><div className="notifications-layout"><div className="panel reminder-panel"><div className="section-top"><div><p className="eyebrow">PERSONALIZE O RITMO</p><h2>Lembretes programados</h2></div><button className="button button-primary" onClick={() => open("reminder")}><Plus size={15}/> Novo lembrete</button></div><p className="panel-subtext">Escolha o intervalo. Os avisos aparecem nesta tela enquanto ela estiver aberta.</p>{data.reminders.length ? <div className="reminder-list">{data.reminders.map((r) => <div className="reminder-item" key={r.id}><span className={`reminder-icon ${r.active ? "active" : ""}`}><BellRing size={17}/></span><span className="reminder-copy"><b>{r.title}</b><small>{r.message}</small></span><span className="interval-chip"><Clock3 size={13}/> a cada {r.every} min</span><button className={`toggle ${r.active ? "toggle-on" : ""}`} aria-label="Ativar ou pausar lembrete" onClick={() => toggle(r.id)}><span/></button><button className="small-icon" onClick={() => { setData((d) => ({ ...d, reminders: d.reminders.filter((x) => x.id !== r.id) })); notify("Lembrete removido."); }}><X size={15}/></button></div>)}</div> : <Empty icon={Bell} title="Sem lembretes" text="Adicione um lembrete e escolha quando quer vê-lo."/>}<div className="inline-note"><Clock3 size={15}/><span>Os lembretes usam o relógio desta página. O navegador pode atrasá-los em segundo plano ou quando fechado.</span></div></div><div className="notifications-side"><div className="notification-preferences"><span className="preference-icon"><Bell size={19}/></span><h3>Seu tempo, suas regras.</h3><p>Crie quantos lembretes quiser e pause-os com um toque.</p><button onClick={() => open("reminder")}>Programar aviso <ChevronRight size={14}/></button></div><div className="mini-stat-box"><span className="stat-icon"><BellRing size={16}/></span><small>AVISOS NÃO LIDOS</small><b>{data.notifications.filter((n) => n.unread).length}</b></div></div></div><section className="panel full-panel notification-history"><div className="section-top"><div><p className="eyebrow">CENTRAL DE AVISOS</p><h2>Notificações recentes</h2></div><button className="text-link" onClick={() => setData((d) => ({ ...d, notifications: d.notifications.map((n) => ({ ...n, unread: false })) }))}>Marcar todas como lidas</button></div>{data.notifications.slice(0,8).map((n) => <div className={`notification-row ${n.unread ? "unread" : ""}`} key={n.id}><span className="notification-dot"><Bell size={15}/></span><span><b>{n.title}</b><small>{n.message}</small></span><time>{new Date(n.date).toLocaleString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</time></div>)}</section></>; }
+function SavingsPage({ data, setData, open, notify }) { const total = data.goals.reduce((s, g) => s + g.saved, 0); const target = data.goals.reduce((s, g) => s + g.target, 0); return <><div className="savings-hero"><div className="savings-icon"><Target size={24}/></div><div><span className="pix-kicker">GUARDAR SEM PRESSA</span><h2>Pequenos passos, grandes planos.</h2><p>Organize uma parte do seu saldo fictício em objetivos.</p></div><div className="savings-total"><small>TOTAL EM RESERVAS</small><b>{money(total)}</b><span>de {money(target)} em objetivos</span></div></div><div className="goal-grid">{data.goals.map((g) => { const percent = Math.min(100, Math.round(g.saved / g.target * 100)); return <article className="goal-card" key={g.id}><div className="goal-card-top"><span className="goal-emoji large">{g.icon}</span><button className="small-icon" onClick={() => open("goal-edit", { goalId: g.id, name: g.name, target: String(g.target), icon: g.icon })}><MoreHorizontal size={17}/></button></div><span className="goal-card-label">OBJETIVO DE DEMONSTRAÇÃO</span><h3>{g.name}</h3><div className="goal-card-numbers"><b>{money(g.saved)}</b><span>meta de {money(g.target)}</span></div><div className="progress-track wide"><i style={{ width: `${percent}%` }}/></div><div className="goal-card-bottom"><span>{percent}% reservado</span><button onClick={() => open("save-goal", { goalId: g.id })}><Plus size={13}/> Guardar</button></div></article>; })}<button className="new-goal-card" onClick={() => open("goal")}><span><Plus size={21}/></span><b>Criar um objetivo</b><small>Viagem, presente ou sonho aleatório.</small></button></div><div className="auto-rules-grid"><section className="panel rule-card"><span className="rule-icon"><RefreshCw size={18}/></span><div className="rule-copy"><b>Guardar automaticamente</b><p>Separar uma porcentagem quando você adicionar saldo fictício.</p><label className="percent-field"><input type="number" min="1" max="50" value={data.autoSave.percent} onChange={(e) => setData((d) => ({ ...d, autoSave: { ...d.autoSave, percent: Math.min(50, Math.max(1, Number(e.target.value))) } }))}/><span>% do saldo adicionado</span></label></div><button className={`toggle ${data.autoSave.enabled ? "toggle-on" : ""}`} onClick={() => { setData((d) => ({ ...d, autoSave: { ...d.autoSave, enabled: !d.autoSave.enabled } })); notify(data.autoSave.enabled ? "Regra de reserva automática pausada." : "Regra de reserva automática ativada para novas adições fictícias."); }}><span/></button></section><section className="panel rule-card"><span className="rule-icon orange"><ArrowDownRight size={18}/></span><div className="rule-copy"><b>Saque automático simulado</b><p>Agende uma retirada fictícia com a frequência que escolher.</p><div className="auto-withdraw-controls"><label>R$ <input type="number" min="1" value={data.autoWithdraw.amount} onChange={(e) => setData((d) => ({ ...d, autoWithdraw: { ...d.autoWithdraw, amount: Math.max(1, Number(e.target.value) || 1) } }))}/></label><label>A cada <input type="number" min="1" value={data.autoWithdraw.every} onChange={(e) => setData((d) => ({ ...d, autoWithdraw: { ...d.autoWithdraw, every: Math.max(1, Number(e.target.value) || 1) } }))}/> dias</label></div></div><button className={`toggle ${data.autoWithdraw.enabled ? "toggle-on" : ""}`} onClick={() => { setData((d) => ({ ...d, autoWithdraw: { ...d.autoWithdraw, enabled: !d.autoWithdraw.enabled, lastAt: Date.now() } })); notify(data.autoWithdraw.enabled ? "Saque automático fictício pausado." : "Saque automático fictício ativado; funciona enquanto o app estiver aberto."); }}><span/></button></section></div><div className="inline-note"><ShieldCheck size={15}/> Saques e reservas alteram somente os números desta demonstração, sem Pix, banco ou dinheiro real.</div></>; }
+
+function Modal({ modal, close, form, update, data, setData, setTab, addFunds, transfer, recordExpense, addReminder, notify, copyText }) {
+  const [pixCode, setPixCode] = useState("");
+  const submit = (fn) => (e) => { e.preventDefault(); fn(); };
+  const heading = { menu: "Menu Nexus Pay", "add-funds": "Adicionar saldo fictício", transfer: "Nova transferência de teste", purchase: "Inventar uma compra", pix: "Pagar via copia e cola", reminder: "Criar lembrete", goal: "Novo objetivo", "save-goal": "Guardar na reserva", "goal-edit": "Editar objetivo", profile: "Seu perfil" }[modal] || "Nexus Pay";
+  return <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && close()}><section className="modal" role="dialog" aria-modal="true"><div className="modal-head"><div><p className="eyebrow">NEXUS PAY · MODO DEMONSTRAÇÃO</p><h2>{heading}</h2></div><button className="small-icon close-modal" onClick={close}><X size={17}/></button></div>
+    {modal === "menu" && <div className="mobile-menu-list">{navGroups.flatMap((group) => group.items).map(({ id, label, icon: Icon }) => <button className="mobile-menu-item" key={id} onClick={() => { setTab(id); close(); }}><Icon size={17}/><span>{label}</span><ChevronRight size={15}/></button>)}</div>}
+    {modal === "add-funds" && <form onSubmit={submit(() => addFunds(form.amount))}><p className="modal-description">Defina um valor qualquer para atualizar seu saldo de brincadeira.</p><label className="field-label">Valor para adicionar</label><AmountInput value={form.amount || ""} onChange={(v) => update("amount", v)}/><p className="helper-text">Este crédito é fictício. Nenhum depósito acontece.</p><button className="button button-primary modal-submit"><Plus size={15}/> Atualizar saldo fictício</button></form>}
+    {modal === "transfer" && <form onSubmit={submit(() => transfer(form.recipient, form.amount))}><p className="modal-description">Escolha um nome de teste. A outra pessoa não receberá nada.</p><label className="field-label">Para quem?</label><input className="form-field" placeholder="@amigo_teste" value={form.recipient || ""} onChange={(e) => update("recipient", e.target.value)}/><label className="field-label">Valor fictício</label><AmountInput value={form.amount || ""} onChange={(v) => update("amount", v)}/><button className="button button-primary modal-submit"><ArrowUpRight size={15}/> Simular transferência</button></form>}
+    {modal === "purchase" && <form onSubmit={submit(() => recordExpense(form.name, form.category, form.amount))}><p className="modal-description">Pode inventar qualquer compra. Ela aparece no histórico e reduz o saldo de teste.</p><label className="field-label">O que você comprou?</label><input className="form-field" placeholder="Ex.: uma casa na Lua 🌙" value={form.name || ""} onChange={(e) => update("name", e.target.value)}/><label className="field-label">Categoria</label><select className="form-field" value={form.category || "Compras"} onChange={(e) => update("category", e.target.value)}>{["Alimentação", "Compras", "Assinaturas", "Transporte", "Casa", "Diversão", "Outros"].map((c) => <option key={c}>{c}</option>)}</select><label className="field-label">Preço fictício</label><AmountInput value={form.amount || ""} onChange={(v) => update("amount", v)}/><button className="button button-primary modal-submit"><ShoppingBag size={15}/> Registrar compra de mentira</button></form>}
+    {modal === "pix" && <div className="pix-modal"><div className="pix-modal-warning"><ShieldCheck size={16}/><span><b>Pix de demonstração.</b> Não é possível pagar alguém nem enviar dinheiro.</span></div><label className="field-label">Valor da simulação</label><AmountInput value={form.amount || "15,90"} onChange={(v) => update("amount", v)}/><button className="button button-secondary modal-submit" onClick={() => { const amount = String(form.amount || "15,90").replace(",", "."); setPixCode(`00020126580014BR.GOV.BCB.PIX0136nexus-demo-${newId().toLowerCase()}520400005303986540${amount}5802BR5913NEXUS DEMO6009SAO PAULO62070503***6304DEMO`); }}>Gerar código copia e cola</button>{pixCode && <><label className="field-label">Código cenográfico</label><textarea className="pix-code" readOnly value={pixCode}/><button className="button button-primary modal-submit" onClick={() => copyText(pixCode, "Código cenográfico copiado.")}><Copy size={15}/> Copiar código fictício</button><button className="button button-secondary modal-submit" onClick={() => { const amount = Number(String(form.amount || "15,90").replace(",", ".")); if (!Number.isFinite(amount) || amount <= 0) return notify("Informe um valor válido."); if (amount > data.balance) return notify("Saldo fictício insuficiente."); setData((d) => ({ ...d, balance: d.balance - amount, transactions: [{ id: newId(), title: "Pagamento copia e cola", detail: "Pix cenográfico · não enviado", amount: -amount, date: today(), type: "out" }, ...d.transactions] })); close(); notify("Pagamento cenográfico registrado no saldo fictício."); }}><Check size={15}/> Simular pagamento</button><p className="helper-text">Não cole em um app bancário: este texto é inventado e não é uma cobrança Pix válida.</p></>}</div>}
+    {modal === "reminder" && <form onSubmit={submit(addReminder)}><p className="modal-description">O aviso aparece neste app pelo intervalo que você escolher.</p><label className="field-label">Nome do lembrete</label><input className="form-field" placeholder="Ex.: Hora de conferir as metas" value={form.title || ""} onChange={(e) => update("title", e.target.value)}/><label className="field-label">Mensagem</label><input className="form-field" placeholder="Uma mensagem para você" value={form.message || ""} onChange={(e) => update("message", e.target.value)}/><label className="field-label">Repetir a cada</label><div className="interval-input"><input type="number" min="1" value={form.every || 30} onChange={(e) => update("every", e.target.value)}/><span>minutos</span></div><p className="helper-text">Mínimo de 1 minuto. Avisos funcionam enquanto o app estiver aberto.</p><button className="button button-primary modal-submit"><BellRing size={15}/> Programar lembrete</button></form>}
+    {modal === "goal" && <form onSubmit={submit(() => { const target = Number(String(form.target).replace(",", ".")); if (!form.name?.trim() || !target || target < 1) return notify("Preencha o nome e o valor da meta."); setData((d) => ({ ...d, goals: [...d.goals, { id: newId(), name: form.name.trim(), target, saved: 0, icon: form.icon || "✨" }] })); close(); notify("Objetivo adicionado."); })}><p className="modal-description">Crie uma meta divertida para acompanhar seu saldo de demonstração.</p><label className="field-label">Nome do objetivo</label><input className="form-field" placeholder="Ex.: viagem para Marte" value={form.name || ""} onChange={(e) => update("name", e.target.value)}/><label className="field-label">Quanto quer guardar?</label><AmountInput value={form.target || ""} onChange={(v) => update("target", v)}/><label className="field-label">Ícone ou emoji</label><input className="form-field" maxLength="4" placeholder="✨" value={form.icon || ""} onChange={(e) => update("icon", e.target.value)}/><button className="button button-primary modal-submit"><Target size={15}/> Criar objetivo fictício</button></form>}
+    {modal === "save-goal" && <form onSubmit={submit(() => { const value = Number(String(form.amount).replace(",", ".")); if (!value || value <= 0) return notify("Informe quanto quer reservar."); if (value > data.balance) return notify("Seu saldo fictício não é suficiente."); setData((d) => ({ ...d, balance: d.balance - value, goals: d.goals.map((g) => g.id === form.goalId ? { ...g, saved: g.saved + value } : g), transactions: [{ id: newId(), title: "Valor guardado", detail: "Reserva de demonstração", amount: -value, date: today(), type: "out" }, ...d.transactions] })); close(); notify("Valor separado na reserva fictícia."); })}><p className="modal-description">Esse valor será separado apenas nos números da demonstração.</p><label className="field-label">Valor para reservar</label><AmountInput value={form.amount || ""} onChange={(v) => update("amount", v)}/><button className="button button-primary modal-submit"><Target size={15}/> Guardar valor fictício</button></form>}
+    {modal === "goal-edit" && <form onSubmit={submit(() => { if (!form.name?.trim() || !Number(form.target)) return notify("Confira nome e valor da meta."); setData((d) => ({ ...d, goals: d.goals.map((g) => g.id === form.goalId ? { ...g, name: form.name.trim(), target: Number(form.target), icon: form.icon || g.icon } : g) })); close(); notify("Objetivo atualizado."); })}><p className="modal-description">Atualize os detalhes deste objetivo de demonstração.</p>{(() => { const g = data.goals.find((x) => x.id === form.goalId); if (!g) return null; return <><label className="field-label">Nome</label><input className="form-field" value={form.name ?? g.name} onChange={(e) => update("name", e.target.value)}/><label className="field-label">Valor alvo</label><AmountInput value={form.target ?? String(g.target)} onChange={(v) => update("target", v)}/><label className="field-label">Ícone</label><input className="form-field" value={form.icon ?? g.icon} onChange={(e) => update("icon", e.target.value)}/><button className="button button-primary modal-submit"><Check size={15}/> Salvar alterações</button><button type="button" className="button button-danger modal-submit" onClick={() => { setData((d) => ({ ...d, goals: d.goals.filter((x) => x.id !== g.id) })); close(); notify("Objetivo removido."); }}>Excluir objetivo</button></>; })()}</form>}
+    {modal === "profile" && <form onSubmit={submit(() => { if (!form.name?.trim()) return notify("Digite um nome."); setData((d) => ({ ...d, profile: { ...d.profile, name: form.name.trim() } })); close(); notify("Nome de demonstração atualizado."); })}><p className="modal-description">Este nome é local a este navegador.</p><label className="field-label">Como quer aparecer?</label><input className="form-field" defaultValue={data.profile.name} value={form.name ?? data.profile.name} onChange={(e) => update("name", e.target.value)}/><button className="button button-primary modal-submit"><Check size={15}/> Salvar nome</button></form>}
+    <div className="modal-stamp"><ShieldCheck size={13}/> SIMULAÇÃO · SEM VALOR FINANCEIRO</div></section></div>;
+}
+function AmountInput({ value, onChange }) { return <div className="amount-field"><span>R$</span><input type="text" inputMode="decimal" placeholder="0,00" value={value} onChange={(e) => onChange(e.target.value)}/></div>; }
+function Empty({ icon: Icon, title, text }) { return <div className="empty-state"><span><Icon size={19}/></span><b>{title}</b><p>{text}</p></div>; }
