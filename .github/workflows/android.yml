@@ -40,7 +40,7 @@ jobs:
         run: npx cap add android
 
       - name: Generate Android launcher icon
-        run: npx @capacitor/assets generate --android --iconBackgroundColor "#07110c" --iconBackgroundColorDark "#07110c"
+        run: npx @capacitor/assets generate --android --iconBackgroundColor "#000000" --iconBackgroundColorDark "#000000"
       - name: Sync Capacitor
         run: npx cap sync android
 
@@ -64,8 +64,8 @@ jobs:
           prerelease: true
           make_latest: false
           body: |
-            Painel mobile-first com saldos fictícios, compras inventadas, planos, conexões visuais, lembretes configuráveis e reservas locais.
-            Marca preta Nexus Pay com símbolo NX e maquininha; splash original restaurada e animações mais suaves. Favicon e ícone Android atualizados.
+            Painel Nexus Pay com simulador local configurável de vendas e transferências recebidas, saldo e histórico fictícios.
+            Comprovante ampliado e rolável com códigos inventados, opção para salvar arquivo HTML e aviso explícito de simulação. Marca 3D em fundo preto; splash original preservada.
 
             Esta versão é exclusivamente fictícia. Não movimenta dinheiro, não processa Pix e não acessa bancos ou APIs financeiras.
 
