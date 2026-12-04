@@ -64,12 +64,12 @@ jobs:
           prerelease: true
           make_latest: false
           body: |
-            Painel Nexus Pay com simulador local configurável de vendas e transferências recebidas, saldo e histórico fictícios.
-            Comprovante ampliado e rolável com códigos inventados, opção para salvar arquivo HTML e aviso explícito de simulação. Marca 3D em fundo preto; splash original preservada.
+            Painel Nexus Pay com a nova área móvel de investimentos simulados, carteira de BTC, ETH, SOL e USDT, marca NX circular e saldo/histórico locais.
+            Cotações ilustrativas oscilam apenas na tela. Compra e venda alteram exclusivamente os valores fictícios deste navegador; adicionar unidades não compra ativos reais.
 
-            Esta versão é exclusivamente fictícia. Não movimenta dinheiro, não processa Pix e não acessa bancos ou APIs financeiras.
+            Esta versão é exclusivamente fictícia. Não movimenta dinheiro, não processa Pix, não consulta cotações de mercado e não se conecta a bancos, corretoras ou APIs financeiras.
 
-            Inclui recibo fictício rolável com Nexus Pay LTDA, CNPJ e CPF mascarados aleatórios; o aviso de simulação fica na última linha. Sem validade financeira.
+            Recibos, saldos, preços, ativos e operações são demonstrativos, permanecem locais e não têm validade financeira.
 
             Inclui o pacote web estático e um APK Android de depuração para testes.
           files: |
